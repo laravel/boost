@@ -170,6 +170,41 @@ it('preserves tracked skills with unusable frontmatter while completing the upda
     'missing name' => ['incomplete-frontmatter', 'The frontmatter must define both [name] and [description].'],
 ]);
 
+it('keeps a user override of a packaged skill whose frontmatter is unusable', function (string $fixture): void {
+    $project = Double::for(ProjectManager::class, override: true)->instance();
+    mockProjectPackages($project, new PackageCollection([]));
+    $this->app->instance(ProjectManager::class, $project);
+
+    $overrideDir = base_path('.ai/skills/infer-conventions');
+    (new Filesystem)->copyDirectory(fixture('skills/'.$fixture), $overrideDir);
+    file_put_contents($overrideDir.'/notes.md', 'team notes');
+    $override = file_get_contents($overrideDir.'/SKILL.md');
+    $agentSkillsPath = '.boost-test-skills-'.uniqid();
+
+    config([
+        'boost.agents.claude_code.skills_path' => $agentSkillsPath,
+        'boost.enforce_tests' => false,
+    ]);
+
+    $config = new Config;
+    $config->setAgents(['claude_code']);
+    $config->setSkills(['infer-conventions']);
+
+    try {
+        expect(Artisan::call('boost:update', ['--no-discover' => true]))->toBe(0)
+            ->and(Artisan::output())->toContain('- infer-conventions (.ai/skills/infer-conventions/SKILL.md)');
+
+        expect(file_get_contents($overrideDir.'/SKILL.md'))->toBe($override)
+            ->and(file_get_contents($overrideDir.'/notes.md'))->toBe('team notes');
+    } finally {
+        (new Filesystem)->deleteDirectory(base_path($agentSkillsPath));
+        (new Filesystem)->deleteDirectory($overrideDir);
+    }
+})->with([
+    'invalid yaml' => 'broken-frontmatter',
+    'no frontmatter' => 'no-frontmatter',
+]);
+
 it('calls install command with both flags when guidelines and skills are enabled', function (): void {
     $config = new Config;
     $config->setAgents(['claude_code']);

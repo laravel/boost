@@ -228,7 +228,7 @@ class SkillComposer
             ? $this->renderBladeFile($skillFile)
             : file_get_contents($skillFile);
 
-        if ($content === false || $content === '') {
+        if ($content === false) {
             return null;
         }
 
@@ -241,7 +241,7 @@ class SkillComposer
         }
 
         if (empty($frontmatter['name']) || empty($frontmatter['description'])) {
-            if ($frontmatter !== []) {
+            if ($frontmatter !== [] || $custom) {
                 app(SkillParseFailures::class)->record($skillFile, 'The frontmatter must define both [name] and [description].');
             }
 
