@@ -42,7 +42,11 @@ class SkillWriter
         $existed = $this->pathExists($targetPath);
 
         if ($this->hasParseFailure($canonicalPath)) {
-            return $existed || $this->copyDirectory($skill->path, $targetPath) ? self::SUCCESS : self::FAILED;
+            if ($existed) {
+                return self::SUCCESS;
+            }
+
+            return $this->copyDirectory($skill->path, $targetPath) ? self::SUCCESS : self::FAILED;
         }
 
         if (! $skill->custom) {
