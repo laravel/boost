@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use JMac\Testing\Double;
+use JMac\Testing\OverriddenDouble;
 use Laravel\Boost\Install\GuidelineAssist;
 use Laravel\Boost\Install\GuidelineComposer;
 use Laravel\Boost\Install\GuidelineConfig;
@@ -33,6 +34,67 @@ beforeEach(function (): void {
 
 afterEach(function (): void {
     clearStagedPackages();
+});
+
+test('includes starter kit guidelines when composer.json declares one', function (): void {
+    (new OverriddenDouble($this->project))->allows('starterKit')->returns('laravel/agent-kit');
+
+    $packages = new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    $guidelines = $this->composer->compose();
+
+    expect($guidelines)
+        ->toContain('=== kits/agent-kit rules ===')
+        ->toContain('Laravel Agent Kit');
+});
+
+test('excludes starter kit guidelines when composer.json declares none', function (): void {
+    $packages = new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    $guidelines = $this->composer->compose();
+
+    expect($guidelines)->not->toContain('=== kits/agent-kit rules ===');
+});
+
+test('a user override in .ai/guidelines replaces the starter kit guideline', function (): void {
+    (new OverriddenDouble($this->project))->allows('starterKit')->returns('laravel/agent-kit');
+
+    $packages = new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    app()->setBasePath(testDirectory('Fixtures/kit-override'));
+
+    $composer = new GuidelineComposer($this->project, $this->herd);
+
+    expect($composer->compose())
+        ->toContain('=== kits/agent-kit rules ===')
+        ->toContain('User Override Agent Kit')
+        ->not->toContain('slim starter kit for building AI agents');
+});
+
+test('ignores a declared starter kit that has no guidelines', function (): void {
+    (new OverriddenDouble($this->project))->allows('starterKit')->returns('acme/unknown-kit');
+
+    $packages = new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    $guidelines = $this->composer->compose();
+
+    expect($guidelines)->not->toContain('kits/acme-unknown-kit');
 });
 
 test('foundation package commands use the configured composer executable', function (bool $usesSail, ?string $composer, string $expectedComposer): void {
@@ -576,7 +638,13 @@ test('includes correct package manager commands in guidelines based on lockfile'
     ]);
     mockProjectPackages($this->project, $packages, $packageManager);
 
-    $guidelines = $this->composer->compose();
+    File::put(base_path('package.json'), '{}');
+
+    try {
+        $guidelines = $this->composer->compose();
+    } finally {
+        File::delete(base_path('package.json'));
+    }
 
     expect($guidelines)
         ->toContain("{$expectedCommand} run build")
@@ -597,10 +665,12 @@ test('mentions composer run dev only when composer.json defines a dev script', f
         File::put(base_path('composer.json'), json_encode(['scripts' => $scripts]));
     }
 
+    File::put(base_path('package.json'), '{}');
+
     try {
         $guidelines = $this->composer->compose();
     } finally {
-        File::delete(base_path('composer.json'));
+        File::delete([base_path('composer.json'), base_path('package.json')]);
     }
 
     expect($guidelines)->toContain('npm run dev')
@@ -610,6 +680,25 @@ test('mentions composer run dev only when composer.json defines a dev script', f
     'other scripts only' => [['test' => 'pest'], false],
     'no composer.json' => [null, false],
 ]);
+
+test('omits frontend guidance when the project has no package.json', function (): void {
+    mockProjectPackages($this->project, new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]));
+
+    File::put(base_path('composer.json'), json_encode(['scripts' => ['dev' => 'php artisan dev']]));
+
+    try {
+        $guidelines = $this->composer->compose();
+    } finally {
+        File::delete(base_path('composer.json'));
+    }
+
+    expect($guidelines)
+        ->not->toContain('## Frontend Bundling')
+        ->not->toContain('Vite manifest')
+        ->not->toContain('check `package.json`');
+});
 
 test('renderContent handles blade and markdown files correctly', function (): void {
     config(['boost.rules.enabled' => false]);
