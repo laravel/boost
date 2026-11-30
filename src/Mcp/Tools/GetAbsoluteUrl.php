@@ -17,7 +17,7 @@ class GetAbsoluteUrl extends Tool
     /**
      * The tool's description.
      */
-    protected string $description = 'Get the absolute URL for a given relative path or named route. If no arguments are provided, you will get the absolute URL for "/"';
+    protected string $description = 'Get the absolute URL for a given relative path or named route. Pass route parameters (e.g. for "orders.show") in "parameters". If no arguments are provided, you will get the absolute URL for "/"';
 
     /**
      * Get the tool's input schema.
@@ -31,6 +31,8 @@ class GetAbsoluteUrl extends Tool
                 ->description('The relative URL/path (e.g. "/dashboard") to convert to an absolute URL.'),
             'route' => $schema->string()
                 ->description('The named route to generate an absolute URL for (e.g. "home").'),
+            'parameters' => $schema->object()
+                ->description('Parameters for the named route (e.g. {"order": 42}). Extra values become query string parameters.'),
         ];
     }
 
@@ -47,7 +49,7 @@ class GetAbsoluteUrl extends Tool
         }
 
         if ($routeName) {
-            return Response::text(route($routeName));
+            return Response::text(route($routeName, $request->get('parameters', [])));
         }
 
         return Response::text(url('/'));
