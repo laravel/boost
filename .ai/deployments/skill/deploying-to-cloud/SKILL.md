@@ -45,7 +45,7 @@ Use the [Laravel Cloud documentation](https://cloud.laravel.com/docs/llms.txt) f
 - Managed queues are the recommended queue option. They provision dedicated workers and autoscale based on queued work.
 - Managed queues require a supported recent Laravel version and `aws/aws-sdk-php`; check the current Cloud documentation before changing dependencies.
 - Enable the scheduler on an App or Worker cluster to run `php artisan schedule:run` every minute. When an environment has multiple replicas, use Laravel's `onOneServer` for tasks that must run once.
-- Only Flex compute sizes can scale to zero. Scale-to-zero environments wake for Laravel scheduled tasks and queued jobs, but long-running jobs may be interrupted when the sleep timeout is reached. Use managed queues for workloads that must not be interrupted.
+- Only Flex compute sizes can scale to zero. Laravel scheduled tasks keep running while an environment sleeps, but queued jobs don't wake it, and a job still running when the sleep timeout is reached may be interrupted. Use managed queues for workloads that must not be interrupted.
 
 ## Domains and Storage
 
@@ -69,9 +69,11 @@ If a project-local installation is not available, install the CLI globally with 
 
 Commands follow a CRUD pattern: `resource:list`, `resource:get`, `resource:create`, `resource:update`, `resource:delete`.
 
-Available resources: `application`, `environment`, `instance`, `database-cluster`, `database`, `cache`, `bucket`, `domain`, `websocket-cluster`, `background-process`, `secret`, `command`, `deployment`.
+Available resources: `application`, `environment`, `instance`, `database-cluster`, `database`, `database-user`, `cache`, `bucket`, `domain`, `websocket-cluster`, `background-process`, `scheduled-command`, `secret`, `command`, `deployment`.
 
 Some resources have additional commands (e.g., `domain:verify`, `database:open`, `instance:sizes`, `cache:types`, `database:types`, `<resource>:metrics`). Discover these via `cloud -h`.
+
+`database-user:create` returns the new user's password once and never again. JSON output masks it unless you pass `--show-sensitive`, so pass it when the password is needed.
 
 Never hardcode command signatures. Always run `cloud <command> -h` to discover options at runtime.
 
@@ -104,11 +106,18 @@ Determine the task and follow the matching path:
 
 - Secrets: `echo "$VALUE" | cloud secret:create --name=NAME --json -n`, then `cloud environment-secret:attach`
 
+- Buckets: `cloud environment:update {environment} --bucket-keys=KEY_ID:DISK:default,KEY_ID:public --json -n --force` attaches bucket keys, read from `cloud bucket-key:list {bucket} --json -n`. It replaces every attached bucket, so list all of them; `--force` is needed when buckets are already attached
+
 - Provision infrastructure: `cloud <resource>:create --json -n`
+
+- Brand new project (no code yet): `cloud new --starter-kit=<kit> --repository=<owner>/<new-repo> --path=<dir> -n` creates a private GitHub repository from the starter kit, deploys it (with a database for Laravel kits), and clones it to `<dir>`. The repository must not exist yet. Run `cloud new -h` for the kits.
 
 - Monorepo (application in a subdirectory): add `--root-directory=<subdir>` to `cloud ship` or `cloud application:create`.
 
-- Custom domain: `cloud domain:create --json -n`, then `cloud domain:verify -n`.
+- Custom domain: `cloud domain:create --name=<domain> --www-redirect=<strategy> --json -n`, then `cloud domain:verify -n`. Always pass `--www-redirect`; under `-n` it defaults to `www_to_root`, which adds a www variant that needs its own DNS records.
+  - Subdomain (`app.example.com`): pass `--www-redirect=none`. Nobody serves `www.app.example.com`, so a www variant never validates.
+  - Apex (`example.com`): ask the user whether www redirects to the root (`www_to_root`) or the reverse (`root_to_www`).
+  - Leave `--wildcard-enabled` off unless the user asks for wildcard subdomains.
 
 - Edge cache: `cloud environment:purge-edge-cache {environment} -n` purges everything; pass one of `--path=/blog/post`, `--prefix=/blog/`, or `--tag=<cache-tag>` to purge less. Tags need a dedicated edge network.
 
@@ -127,6 +136,8 @@ For multi-step operations, see [reference/checklists.md](reference/checklists.md
 3. For authentication errors, run `cloud auth -n`.
 4. Fix the issue and rerun the command.
 5. If the same error occurs after one fix, stop and ask the user rather than repeating the operation.
+
+When the CLI, API, or docs got in the way (a wrong result, a confusing error, a docs gap, a missing command or endpoint), tell the Cloud team with `cloud feedback "<what happened>" --tool=<command> -n`. For a question the docs could not answer, add `--type=question`. Tell the user what you are sending first, and leave out secrets, environment variable values, and customer data. Keep it to one short note per problem; each organization and each user can send 20 a day.
 
 Always run `cloud deploy:monitor -n` after every deploy. If it fails, run `cloud deployment:logs {deploymentId} --json -n` to find the build or deploy step with `"status": "failed"` and read its `output`. Show the user what went wrong before attempting a fix.
 
@@ -237,6 +248,7 @@ Review past commands:
 
 - `cloud command:list {environment} --json -n` — list command history
 - `cloud command:get {commandId} --json -n` — get details and output of a specific command
+- When `outputTruncated` is true, `output` holds only the tail (or is null). Download the full output from `outputUrl`, a JSON file with an `output` key. The link expires within minutes, so fetch it right away.
 
 ### Billing and Usage
 

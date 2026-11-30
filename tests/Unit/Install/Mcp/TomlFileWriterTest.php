@@ -348,7 +348,7 @@ TOML;
         ])
         ->save();
 
-    $eol = PHP_EOL;
+    $eol = "\n";
     expect($result)->toBeTrue()
         ->and($capturedContent)->not->toMatch('/(\r?\n){3,}/')
         ->and($capturedContent)->toContain("model = \"o3\"{$eol}{$eol}[mcp_servers.laravel_boost]");
@@ -477,6 +477,181 @@ it('updates a file that starts with a UTF-8 BOM without duplicating the server t
         ->and(substr_count($capturedContent, '[mcp_servers.laravel-boost]'))->toBe(1)
         ->and($capturedContent)->toContain('args = ["artisan", "boost:mcp"]');
 });
+
+it('writes a new file with LF line endings on every platform', function (): void {
+    $capturedContent = '';
+    mockTomlFileOperations(capturedContent: $capturedContent);
+
+    $result = (new TomlFileWriter('/path/to/config.toml', ['model' => 'o3']))
+        ->configKey('mcp_servers')
+        ->addServerConfig('laravel_boost', [
+            'command' => 'php',
+            'env' => ['APP_ENV' => 'local'],
+        ])
+        ->save();
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->not->toContain("\r\n")
+        ->and($capturedContent)->toBe(
+            "model = \"o3\"\n\n[mcp_servers.laravel_boost]\ncommand = \"php\"\n\n[mcp_servers.laravel_boost.env]\nAPP_ENV = \"local\"\n"
+        );
+});
+
+it('keeps LF line endings when updating an LF file', function (): void {
+    $capturedContent = '';
+    mockTomlFileOperations(
+        fileExists: true,
+        content: "model = \"o3\"\n\n[mcp_servers.other]\ncommand = \"node\"\n",
+        capturedContent: $capturedContent
+    );
+
+    $result = (new TomlFileWriter('/path/to/config.toml'))
+        ->configKey('mcp_servers')
+        ->addServerConfig('laravel_boost', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
+        ->save();
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->not->toContain("\r\n")
+        ->and($capturedContent)->toContain("command = \"node\"\n\n[mcp_servers.laravel_boost]\ncommand = \"php\"\n");
+});
+
+it('keeps CRLF line endings when updating a CRLF file', function (): void {
+    $capturedContent = '';
+    mockTomlFileOperations(
+        fileExists: true,
+        content: "model = \"o3\"\r\n\r\n[mcp_servers.laravel_boost]\r\ncommand = \"php\"\r\ncwd = \"/old/path\"\r\n",
+        capturedContent: $capturedContent
+    );
+
+    $result = (new TomlFileWriter('/path/to/config.toml'))
+        ->configKey('mcp_servers')
+        ->addServerConfig('laravel_boost', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
+        ->save();
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->not->toMatch('/(?<!\r)\n/')
+        ->and($capturedContent)->not->toContain('/old/path')
+        ->and($capturedContent)->toBe(
+            "model = \"o3\"\r\n\r\n[mcp_servers.laravel_boost]\r\ncommand = \"php\"\r\n\r\n[mcp_servers.laravel_boost.env]\r\nAPP_ENV = \"local\"\r\n"
+        );
+});
+
+it('updates indented server and env tables without duplicating them', function (string $indent, string $eol): void {
+    $capturedContent = '';
+    $existingContent = implode($eol, [
+        'model = "o3"',
+        '',
+        $indent.'[mcp_servers.laravel-boost]',
+        'command = "old"',
+        '',
+        $indent.'[mcp_servers.laravel-boost.env]',
+        'OLD_ENV = "old"',
+        '',
+        '[mcp_servers.other]',
+        'command = "node"',
+        '',
+    ]);
+
+    mockTomlFileOperations(fileExists: true, content: $existingContent, capturedContent: $capturedContent);
+
+    $result = (new TomlFileWriter('/path/to/config.toml'))
+        ->addServerConfig('laravel-boost', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
+        ->save();
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->toBe(implode($eol, [
+            'model = "o3"',
+            '[mcp_servers.other]',
+            'command = "node"',
+            '',
+            '[mcp_servers.laravel-boost]',
+            'command = "php"',
+            '',
+            '[mcp_servers.laravel-boost.env]',
+            'APP_ENV = "local"',
+            '',
+        ]));
+})->with([
+    'spaces and LF' => ['  ', "\n"],
+    'tabs and LF' => ["\t", "\n"],
+    'spaces and CRLF' => ['  ', "\r\n"],
+    'tabs and CRLF' => ["\t", "\r\n"],
+]);
+
+it('preserves following indented tables when replacing a server', function (string $indent, string $eol): void {
+    $capturedContent = '';
+    $otherServer = implode($eol, [
+        $indent.'[mcp_servers.other]',
+        'command = "node"',
+        '',
+        $indent.'[mcp_servers.other.env]',
+        'OTHER_ENV = "keep"',
+    ]);
+    $existingContent = implode($eol, [
+        '[mcp_servers.laravel-boost]',
+        'command = "old"',
+        '',
+        $indent.'[mcp_servers.laravel-boost.env]',
+        'OLD_ENV = "old"',
+        '',
+        $otherServer,
+        '',
+    ]);
+
+    mockTomlFileOperations(fileExists: true, content: $existingContent, capturedContent: $capturedContent);
+
+    $result = (new TomlFileWriter('/path/to/config.toml'))
+        ->addServerConfig('laravel-boost', ['command' => 'php'])
+        ->save();
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->toContain($otherServer.$eol.$eol.'[mcp_servers.laravel-boost]'.$eol.'command = "php"'.$eol)
+        ->and($capturedContent)->not->toContain('command = "old"')
+        ->and($capturedContent)->not->toContain('OLD_ENV');
+})->with([
+    'spaces and LF' => ['  ', "\n"],
+    'tabs and LF' => ["\t", "\n"],
+    'spaces and CRLF' => ['  ', "\r\n"],
+    'tabs and CRLF' => ["\t", "\r\n"],
+]);
+
+it('removes multi-line values with indented brackets from the replaced server', function (string $eol): void {
+    $capturedContent = '';
+    $existingContent = implode($eol, [
+        'model = "o3"',
+        '',
+        '[mcp_servers.laravel-boost]',
+        'command = "old"',
+        'args = [',
+        '  ["a", "b"],',
+        '  [ "c" ],',
+        ']',
+        '',
+        '[mcp_servers.other]',
+        'command = "node"',
+        '',
+    ]);
+
+    mockTomlFileOperations(fileExists: true, content: $existingContent, capturedContent: $capturedContent);
+
+    $result = (new TomlFileWriter('/path/to/config.toml'))
+        ->addServerConfig('laravel-boost', ['command' => 'php'])
+        ->save();
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->toBe(implode($eol, [
+            'model = "o3"',
+            '[mcp_servers.other]',
+            'command = "node"',
+            '',
+            '[mcp_servers.laravel-boost]',
+            'command = "php"',
+            '',
+        ]));
+})->with([
+    'LF' => ["\n"],
+    'CRLF' => ["\r\n"],
+]);
 
 function mockTomlFileOperations(
     bool $fileExists = false,

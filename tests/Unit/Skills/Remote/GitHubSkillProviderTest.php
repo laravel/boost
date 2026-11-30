@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Laravel\Boost\Skills\Remote\GitHubRepository;
 use Laravel\Boost\Skills\Remote\GitHubSkillProvider;
@@ -52,6 +53,21 @@ it('discovers skills from repository directories', function (): void {
         ->and($skills->get('skill-two')->name)->toBe('skill-two');
 
     Http::assertSentCount(2);
+});
+
+it('discovers skills from an encoded GitHub directory URL', function (): void {
+    Http::fake([
+        ...fakeTreeResponse([
+            ['path' => 'Agent Skills/my-skill/SKILL.md', 'type' => 'blob', 'sha' => 'aaa'],
+            ['path' => 'other-skill/SKILL.md', 'type' => 'blob', 'sha' => 'bbb'],
+        ]),
+    ]);
+
+    $repository = GitHubRepository::fromInput('https://github.com/owner/repo/tree/main/Agent%20Skills/my-skill');
+    $skills = (new GitHubSkillProvider($repository))->discoverSkills();
+
+    expect($skills)->toHaveCount(1)
+        ->and($skills->get('my-skill')->path)->toBe('Agent Skills/my-skill');
 });
 
 it('skips directories without SKILL.md', function (): void {
@@ -121,6 +137,29 @@ it('downloads skill files to target directory', function (): void {
     rmdir($targetDir);
 });
 
+it('downloads skills whose branch and paths need URL encoding', function (): void {
+    $targetDir = sys_get_temp_dir().'/boost-test-'.uniqid();
+
+    Http::fake([
+        ...fakeTreeResponse([
+            ['path' => 'skills/c#/SKILL.md', 'type' => 'blob', 'sha' => 'aaa'],
+            ['path' => 'skills/notes%20draft/SKILL.md', 'type' => 'blob', 'sha' => 'bbb'],
+        ], 'c%23'),
+        'raw.githubusercontent.com/owner/repo/c%23/skills/c%23/SKILL.md' => Http::response('# C Sharp'),
+        'raw.githubusercontent.com/owner/repo/c%23/skills/notes%2520draft/SKILL.md' => Http::response('# Notes'),
+    ]);
+
+    $fetcher = new GitHubSkillProvider(GitHubRepository::fromInput('https://github.com/owner/repo/tree/c%23/skills'));
+    $skills = $fetcher->discoverSkills();
+
+    expect($fetcher->downloadSkill($skills->get('c#'), $targetDir.'/c'))->toBeTrue()
+        ->and($fetcher->downloadSkill($skills->get('notes%20draft'), $targetDir.'/notes'))->toBeTrue()
+        ->and(file_get_contents($targetDir.'/c/SKILL.md'))->toBe('# C Sharp')
+        ->and(file_get_contents($targetDir.'/notes/SKILL.md'))->toBe('# Notes');
+
+    File::deleteDirectory($targetDir);
+});
+
 it('downloads nested directory structure', function (): void {
     $targetDir = sys_get_temp_dir().'/boost-test-'.uniqid();
 
@@ -154,6 +193,39 @@ it('downloads nested directory structure', function (): void {
     @unlink($targetDir.'/SKILL.md');
     @rmdir($targetDir);
 });
+
+it('encodes remote file paths while preserving local filenames', function (string $filename, string $encodedFilename): void {
+    $targetDir = sys_get_temp_dir().'/boost-test-'.uniqid();
+    $fileUrl = 'https://raw.githubusercontent.com/owner/repo/main/skill-one/references/'.$encodedFilename;
+
+    Http::fake([
+        ...fakeGitHubRepo(),
+        ...fakeTreeResponse([
+            ['path' => 'skill-one/SKILL.md', 'type' => 'blob', 'sha' => 'aaa'],
+            ['path' => 'skill-one/references/'.$filename, 'type' => 'blob', 'sha' => 'bbb'],
+        ]),
+        'raw.githubusercontent.com/owner/repo/main/skill-one/SKILL.md' => Http::response('# SKILL'),
+        $fileUrl => Http::response('# Reference'),
+    ]);
+
+    $fetcher = new GitHubSkillProvider(new GitHubRepository('owner', 'repo'));
+    $skill = new RemoteSkill(name: 'skill-one', repo: 'owner/repo', path: 'skill-one');
+
+    try {
+        expect($fetcher->downloadSkill($skill, $targetDir))->toBeTrue()
+            ->and(file_get_contents($targetDir.'/references/'.$filename))->toBe('# Reference');
+
+        Http::assertSent(fn ($request): bool => (string) $request->url() === $fileUrl);
+    } finally {
+        @unlink($targetDir.'/references/'.$filename);
+        @rmdir($targetDir.'/references');
+        @unlink($targetDir.'/SKILL.md');
+        @rmdir($targetDir);
+    }
+})->with([
+    'hash' => ['c#-notes.md', 'c%23-notes.md'],
+    'literal percent escape' => ['notes%20draft.md', 'notes%2520draft.md'],
+]);
 
 it('preserves executable permissions on downloaded scripts', function (): void {
     if (PHP_OS_FAMILY === 'Windows') {

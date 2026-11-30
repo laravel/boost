@@ -9,6 +9,7 @@ Use these checklists when performing complex setups. Copy the relevant checklist
 - [ ] Create the environment
 - [ ] Provision the database (`database-cluster:create` then `database:create`)
 - [ ] Provision the cache (`cache:create`)
+- [ ] Create and attach any buckets (`bucket:create`, then `environment:update --bucket-keys`)
 - [ ] Set environment variables (`environment:variables`)
 - [ ] Create and attach any secrets (`secret:create` then `environment-secret:attach`)
 - [ ] Attach custom domain (`domain:create` then `domain:verify`)
@@ -57,7 +58,8 @@ Use these checklists when performing complex setups. Copy the relevant checklist
 ## Custom domain setup
 
 ```
-- [ ] Create the domain (`domain:create --json -n`)
+- [ ] Pick the www redirect: `none` for a subdomain; ask the user for an apex
+- [ ] Create the domain (`domain:create --name=<domain> --www-redirect=<strategy> --json -n`)
 - [ ] Get DNS records to configure (`domain:get --json -n`)
 - [ ] Tell the user to add the DNS records at their registrar
 - [ ] Verify the domain (`domain:verify -n`)
