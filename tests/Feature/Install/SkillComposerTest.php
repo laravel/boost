@@ -427,7 +427,7 @@ test('a skill whose frontmatter omits the name is skipped and records the failur
     }
 });
 
-test('a skill without frontmatter is treated as absent', function (): void {
+test('a user skill without frontmatter is skipped and records the failure', function (): void {
     mockProjectPackages($this->project, new PackageCollection([]));
 
     $skillDir = stageCustomSkill('no-frontmatter');
@@ -436,7 +436,8 @@ test('a skill without frontmatter is treated as absent', function (): void {
         $skills = (new SkillComposer($this->project))->skills();
 
         expect($skills->has('no-frontmatter'))->toBeFalse()
-            ->and(app(SkillParseFailures::class)->isEmpty())->toBeTrue();
+            ->and(app(SkillParseFailures::class)->skillNames())->toBe(['no-frontmatter'])
+            ->and(app(SkillParseFailures::class)->all()[0]['reason'])->toContain('[name] and [description]');
     } finally {
         (new Filesystem)->deleteDirectory($skillDir);
     }
