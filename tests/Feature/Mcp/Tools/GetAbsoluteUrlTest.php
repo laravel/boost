@@ -35,7 +35,7 @@ test('it returns absolute url for named route', function (): void {
 
     expect($response)->isToolResult()
         ->toolHasNoError()
-        ->toolTextContains('http://localhost/test');
+        ->and((string) $response->content())->toBe('http://localhost/test');
 });
 
 test('it prioritizes path over route when both are provided', function (): void {
@@ -64,10 +64,12 @@ test('it generates named resource URLs with route parameters', function (): void
         'parameters' => ['order' => 42],
     ]));
 
-    expect((string) $response->content())->toBe('http://localhost/orders/42');
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->and((string) $response->content())->toBe('http://localhost/orders/42');
 });
 
-test('it supports domain parameters, nested resources, and additional query parameters', function (): void {
+test('it fills domain and path parameters and appends extra parameters as a query string', function (): void {
     Route::domain('{account}.example.test')
         ->get('/projects/{project}/tasks/{task}', fn (): string => 'task')
         ->name('projects.tasks.show');
@@ -82,7 +84,9 @@ test('it supports domain parameters, nested resources, and additional query para
         ],
     ]));
 
-    expect((string) $response->content())->toBe('http://acme.example.test/projects/12/tasks/34?tab=activity%20log');
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->and((string) $response->content())->toBe('http://acme.example.test/projects/12/tasks/34?tab=activity%20log');
 });
 
 test('it advertises optional route parameters to MCP clients', function (): void {
