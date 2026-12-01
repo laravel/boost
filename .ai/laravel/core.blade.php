@@ -37,7 +37,5 @@
 - Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
 @if ($assist->hasDirectory('tests/Feature'))
 - When creating tests, make use of `{{ $assist->artisanCommand('make:test [options] {name}') }}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
-@else
-- When creating tests, make use of `{{ $assist->artisanCommand('make:test --unit [options] {name}') }}`. This project has no `tests/Feature` directory, so do not create feature tests.
 @endif
 @endscoped

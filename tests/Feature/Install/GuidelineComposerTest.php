@@ -1566,8 +1566,7 @@ test('includes full application testing guidance when the project has its direct
     expect($guidelines)
         ->toContain('prefer named routes and the `route()` function')
         ->toContain('use the factories for the models')
-        ->toContain('Most tests should be feature tests.')
-        ->not->toContain('do not create feature tests');
+        ->toContain('Most tests should be feature tests.');
 });
 
 test('omits full application testing guidance from a slim project', function (): void {
@@ -1579,9 +1578,9 @@ test('omits full application testing guidance from a slim project', function ():
 
     expect($guidelines)
         ->toContain('=== laravel/core rules ===')
-        ->toContain('make:test --unit')
-        ->toContain('do not create feature tests')
+        ->toContain('Faker: Use methods such as')
         ->not->toContain('URL Generation')
         ->not->toContain('use the factories for the models')
+        ->not->toContain('make:test [options] {name}')
         ->not->toContain('Most tests should be feature tests.');
 });

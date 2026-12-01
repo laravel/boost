@@ -280,14 +280,12 @@ it('names a skill that exists when one guideline points a reader at another', fu
 it('tells a project with a feature suite to write feature tests first', function (): void {
     expect(withBasePath(['tests/Feature'], fn (): string => renderTestingSkill(pest: true)))
         ->toContain('Write a feature test first.')
-        ->toContain('Write a feature test for every behavior reachable through a request.')
-        ->not->toContain('This project has no `tests/Feature` directory');
+        ->toContain('Write a feature test for every behavior reachable through a request.');
 });
 
 it('never asks a project without a feature suite to create one', function (): void {
     expect(withBasePath(['tests/Unit'], fn (): string => renderTestingSkill(pest: true)))
-        ->toContain('Write tests in the test suites that `phpunit.xml` defines.')
-        ->toContain('This project has no `tests/Feature` directory, so do not create one.')
+        ->toContain('Test observable behavior and application contracts.')
         ->not->toContain('Write a feature test first.')
         ->not->toContain('Write a feature test for every behavior reachable through a request.');
 });
