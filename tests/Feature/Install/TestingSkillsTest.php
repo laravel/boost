@@ -169,7 +169,7 @@ it('teaches browser testing when the project installs a browser tool the framewo
 it('names the missing package when the project installs no browser tool the framework can run', function (bool $pest, array $packages, string $missing): void {
     $installed = array_map(fn (string $package): Package => rosterPackage($package, '1.0.0', true), $packages);
 
-    expect(renderTestingSkill($pest, $installed))
+    expect(withBasePath(['tests/Feature'], fn (): string => renderTestingSkill($pest, $installed)))
         ->toContain('neither of which this project installs')
         ->toContain($missing)
         ->not->toContain('tests/Browser')
@@ -275,4 +275,19 @@ it('names a skill that exists when one guideline points a reader at another', fu
 
     expect($pointers)->toContain('testing-best-practices')
         ->and($pointers->diff($names)->all())->toBe([]);
+});
+
+it('tells a project with a feature suite to write feature tests first', function (): void {
+    expect(withBasePath(['tests/Feature'], fn (): string => renderTestingSkill(pest: true)))
+        ->toContain('Write a feature test first.')
+        ->toContain('Write a feature test for every behavior reachable through a request.')
+        ->not->toContain('This project has no `tests/Feature` directory');
+});
+
+it('never asks a project without a feature suite to create one', function (): void {
+    expect(withBasePath(['tests/Unit'], fn (): string => renderTestingSkill(pest: true)))
+        ->toContain('Write tests in the test suites that `phpunit.xml` defines.')
+        ->toContain('This project has no `tests/Feature` directory, so do not create one.')
+        ->not->toContain('Write a feature test first.')
+        ->not->toContain('Write a feature test for every behavior reachable through a request.');
 });

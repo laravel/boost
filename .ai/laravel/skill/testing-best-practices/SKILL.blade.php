@@ -34,12 +34,16 @@ Read this section before you write a test.
 - Exercise declarations through behavior instead of repeating their text.
 - Leave framework behavior to framework tests. Testing project configuration is not testing the framework. A constrained relationship, cast, scope, or validation rule belongs to this project.
 - Keep every test that can detect a distinct defect. When two tests detect the same defect, trim the higher-layer test to one case and report the duplication. Do not delete an existing test.
+@if($assist->hasDirectory('tests/Feature'))
 - Write a feature test first. Write a unit test only for logic that does not use the framework.
+@else
+- Write tests in the test suites that `phpunit.xml` defines. This project has no `tests/Feature` directory, so do not create one.
+@endif
 @if($pest && $assist->hasPackage('pestphp/pest-plugin-browser'))
 - Write a browser test only for behavior in JavaScript that a feature test cannot reach. Put a browser test in `tests/Browser`, and call `assertNoJavaScriptErrors()` in it.
 @elseif($assist->hasPackage('laravel/dusk'))
 - Write a Dusk test only for behavior in JavaScript that a feature test cannot reach. Put a Dusk test in `tests/Browser`.
-@else
+@elseif($assist->hasDirectory('tests/Feature'))
 - Write a feature test for every behavior reachable through a request. Real-browser tests require {{ $pest ? '`pestphp/pest-plugin-browser`' : '`laravel/dusk`' }} and a browser download, neither of which this project installs. Mention the package only if the user asks for a real-browser test.
 @endif
 @if($pest)

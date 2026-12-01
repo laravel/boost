@@ -246,3 +246,12 @@ test('blank executable path config is treated as unset', function (mixed $blank)
     'empty string' => '',
     'false' => false,
 ]);
+
+test('hasDirectory checks for a directory in the project', function (): void {
+    $assist = new GuidelineAssist($this->project, $this->config);
+
+    withBasePath(['tests/Feature'], function () use ($assist): void {
+        expect($assist->hasDirectory('tests/Feature'))->toBeTrue()
+            ->and($assist->hasDirectory('database/factories'))->toBeFalse();
+    });
+});

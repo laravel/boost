@@ -14,6 +14,8 @@ use Laravel\Roster\Enums\JsPackageManager;
 use Laravel\Roster\ProjectManager;
 use Symfony\Component\Finder\Finder;
 
+use function Orchestra\Sidekick\working_path;
+
 class GuidelineAssist
 {
     /** @var array<string, string> */
@@ -200,6 +202,11 @@ class GuidelineAssist
         $relativePath = ltrim(Str::after(app_path($path), base_path()), DIRECTORY_SEPARATOR);
 
         return str_replace(DIRECTORY_SEPARATOR, '/', $relativePath);
+    }
+
+    public function hasDirectory(string $path): bool
+    {
+        return is_dir(working_path($path));
     }
 
     public function hasSkillsEnabled(): bool
