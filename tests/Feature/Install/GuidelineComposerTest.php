@@ -1552,3 +1552,35 @@ test('excludes first-party npm packages from third-party guideline discovery', f
 
     expect($this->composer->guidelines()->has('@laravel/some-package/core'))->toBeFalse();
 });
+
+test('includes full application testing guidance when the project has its directories', function (): void {
+    mockProjectPackages($this->project, new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]));
+
+    $guidelines = withBasePath(
+        ['app/Http', 'database/factories', 'tests/Feature'],
+        fn (): string => $this->composer->compose(),
+    );
+
+    expect($guidelines)
+        ->toContain('prefer named routes and the `route()` function')
+        ->toContain('use the factories for the models')
+        ->toContain('Most tests should be feature tests.');
+});
+
+test('omits full application testing guidance from a slim project', function (): void {
+    mockProjectPackages($this->project, new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]));
+
+    $guidelines = withBasePath(['tests/Unit'], fn (): string => $this->composer->compose());
+
+    expect($guidelines)
+        ->toContain('=== laravel/core rules ===')
+        ->toContain('Faker: Use methods such as')
+        ->not->toContain('URL Generation')
+        ->not->toContain('use the factories for the models')
+        ->not->toContain('make:test [options] {name}')
+        ->not->toContain('Most tests should be feature tests.');
+});

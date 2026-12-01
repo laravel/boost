@@ -152,6 +152,34 @@ function clearStagedPackages(): void
     (new Filesystem)->deleteDirectory(stagedPackagesPath());
 }
 
+/**
+ * @template TReturn
+ *
+ * @param  array<int, string>  $directories
+ * @param  Closure(): TReturn  $callback
+ * @return TReturn
+ */
+function withBasePath(array $directories, Closure $callback): mixed
+{
+    $original = base_path();
+    $path = sys_get_temp_dir().DIRECTORY_SEPARATOR.'boost-base-'.uniqid();
+    $files = new Filesystem;
+
+    foreach ($directories as $directory) {
+        $files->ensureDirectoryExists($path.DIRECTORY_SEPARATOR.$directory);
+    }
+
+    $files->ensureDirectoryExists($path);
+    app()->setBasePath($path);
+
+    try {
+        return $callback();
+    } finally {
+        app()->setBasePath($original);
+        $files->deleteDirectory($path);
+    }
+}
+
 function mockProjectPackages(ProjectManager $project, PackageCollection $packages, ?JsPackageManager $packageManager = null): void
 {
     $php = new PackageCollection($packages->filter(
