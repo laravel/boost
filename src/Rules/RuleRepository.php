@@ -215,7 +215,10 @@ class RuleRepository
     {
         $allParsed = $this->parsedFiles();
 
-        $existing = $allParsed->first(fn (array $parsed): bool => $parsed['paths'] === [$glob]);
+        $existing = $allParsed
+            ->filter(fn (array $parsed): bool => $parsed['paths'] === [$glob])
+            ->sortBy(fn (array $parsed): int => substr_count($this->relativePath($parsed['file']), '/'))
+            ->first();
 
         if ($existing !== null) {
             return ['path' => $existing['file'], 'heading' => ''];
@@ -360,7 +363,7 @@ class RuleRepository
             ->files()
             ->in($this->directory)
             ->name('*.md')
-            ->notPath(['#^'.self::MANAGED_DIRNAME.'/#', '#^'.preg_quote(self::INDEX_FILENAME, '#').'$#'])
+            ->notPath(['#^'.preg_quote(self::MANAGED_DIRNAME, '#').'/#', '#^'.preg_quote(self::INDEX_FILENAME, '#').'$#'])
             ->ignoreUnreadableDirs()
             ->sortByName();
 
