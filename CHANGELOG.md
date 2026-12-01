@@ -1,6 +1,45 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/boost/compare/v2.10.4...main)
+## [Unreleased](https://github.com/laravel/boost/compare/v2.11.0...main)
+
+## [v2.11.0](https://github.com/laravel/boost/compare/v2.10.4...v2.11.0) - 2026-12-01
+
+### What's Changed
+
+* Add browser log watcher to other middleware groups by [@MizouziE](https://github.com/MizouziE) in https://github.com/laravel/boost/pull/1088
+* Stop record-rule from widening a rule's scope to other globs by [@nadeem-khan](https://github.com/nadeem-khan) in https://github.com/laravel/boost/pull/1081
+* Allow the global fakes in setUp() in the testing skill rules by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1091
+* Keep the line endings of the Codex TOML config consistent on every platform by [@mariosvasiliou](https://github.com/mariosvasiliou) in https://github.com/laravel/boost/pull/1093
+* Write boost.json with LF line endings on every platform by [@mariosvasiliou](https://github.com/mariosvasiliou) in https://github.com/laravel/boost/pull/1092
+* fix(logs): preserve timestamps inside log messages by [@Mohammad-Ranjbar](https://github.com/Mohammad-Ranjbar) in https://github.com/laravel/boost/pull/1095
+* Dependency floor bump by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1099
+* fix(mcp): detect valid JSON before JSON5 syntax by [@Mohammad-Ranjbar](https://github.com/Mohammad-Ranjbar) in https://github.com/laravel/boost/pull/1101
+* Fix/indented toml tables by [@Mohammad-Ranjbar](https://github.com/Mohammad-Ranjbar) in https://github.com/laravel/boost/pull/1094
+* fix(skills): encode remote file paths in download URLs by [@Mohammad-Ranjbar](https://github.com/Mohammad-Ranjbar) in https://github.com/laravel/boost/pull/1096
+* fix(rules): recognize closing code fences with CRLF endings by [@Mohammad-Ranjbar](https://github.com/Mohammad-Ranjbar) in https://github.com/laravel/boost/pull/1098
+* fix(skills): decode paths from GitHub URLs by [@Mohammad-Ranjbar](https://github.com/Mohammad-Ranjbar) in https://github.com/laravel/boost/pull/1097
+* fix(logs): ignore error markers in non-error messages by [@Mohammad-Ranjbar](https://github.com/Mohammad-Ranjbar) in https://github.com/laravel/boost/pull/1100
+* Update comment on actions/checkout pin to v7 by [@MizouziE](https://github.com/MizouziE) in https://github.com/laravel/boost/pull/1108
+* Use flux:table.column and flux:table.rows in the Flux Pro table snippet by [@tomcastleman](https://github.com/tomcastleman) in https://github.com/laravel/boost/pull/1107
+* fix(typo): Fix em dash spacing in skills activation guideline by [@faresg](https://github.com/faresg) in https://github.com/laravel/boost/pull/1106
+* Add Starter kit guidelines by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1110
+* Supports running Boost in packages via Testbench CLI by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/boost/pull/1109
+* fix(skills): keep custom skills with invalid frontmatter by [@sazzadurrahmaan](https://github.com/sazzadurrahmaan) in https://github.com/laravel/boost/pull/1105
+* Support route parameters in get-absolute-url by [@Afcyy](https://github.com/Afcyy) in https://github.com/laravel/boost/pull/1104
+* Index project rules grouped in sub-folders of .ai/rules by [@wit3](https://github.com/wit3) in https://github.com/laravel/boost/pull/1103
+
+### New Contributors
+
+* [@MizouziE](https://github.com/MizouziE) made their first contribution in https://github.com/laravel/boost/pull/1088
+* [@nadeem-khan](https://github.com/nadeem-khan) made their first contribution in https://github.com/laravel/boost/pull/1081
+* [@mariosvasiliou](https://github.com/mariosvasiliou) made their first contribution in https://github.com/laravel/boost/pull/1093
+* [@tomcastleman](https://github.com/tomcastleman) made their first contribution in https://github.com/laravel/boost/pull/1107
+* [@faresg](https://github.com/faresg) made their first contribution in https://github.com/laravel/boost/pull/1106
+* [@sazzadurrahmaan](https://github.com/sazzadurrahmaan) made their first contribution in https://github.com/laravel/boost/pull/1105
+* [@Afcyy](https://github.com/Afcyy) made their first contribution in https://github.com/laravel/boost/pull/1104
+* [@wit3](https://github.com/wit3) made their first contribution in https://github.com/laravel/boost/pull/1103
+
+**Full Changelog**: https://github.com/laravel/boost/compare/v2.10.4...v2.11.0
 
 ## [v2.10.4](https://github.com/laravel/boost/compare/v2.10.3...v2.10.4) - 2026-10-29
 
@@ -736,11 +775,13 @@ If you have custom overrides in:
 
 
 
+
 ```
 move them to:
 
 ```text
 .ai/guidelines/inertia-laravel/core.blade.php
+
 
 
 
@@ -845,12 +886,14 @@ This release introduces a small structural update to how Inertia guidelines are 
 
 
 
+
 ```
 **Now merged into individual version guideline**
 
 ```
 .ai/inertia-laravel/2/core.blade.php
 .ai/inertia-laravel/1/core.blade.php
+
 
 
 
