@@ -1,6 +1,14 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/boost/compare/v2.11.0...main)
+## [Unreleased](https://github.com/laravel/boost/compare/v2.11.1...main)
+
+## [v2.11.1](https://github.com/laravel/boost/compare/v2.11.0...v2.11.1) - 2026-12-01
+
+### What's Changed
+
+* Skip test guidance in projects without its directories by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1111
+
+**Full Changelog**: https://github.com/laravel/boost/compare/v2.11.0...v2.11.1
 
 ## [v2.11.0](https://github.com/laravel/boost/compare/v2.10.4...v2.11.0) - 2026-12-01
 
@@ -776,11 +784,13 @@ If you have custom overrides in:
 
 
 
+
 ```
 move them to:
 
 ```text
 .ai/guidelines/inertia-laravel/core.blade.php
+
 
 
 
@@ -887,12 +897,14 @@ This release introduces a small structural update to how Inertia guidelines are 
 
 
 
+
 ```
 **Now merged into individual version guideline**
 
 ```
 .ai/inertia-laravel/2/core.blade.php
 .ai/inertia-laravel/1/core.blade.php
+
 
 
 
