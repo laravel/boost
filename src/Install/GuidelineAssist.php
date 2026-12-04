@@ -215,4 +215,19 @@ class GuidelineAssist
     {
         return $this->config->usesCloud;
     }
+
+    public function hasFactories(): bool
+    {
+        $factoriesPath = database_path('factories');
+
+        if (! is_dir($factoriesPath)) {
+            return false;
+        }
+
+        return Finder::create()
+            ->in($factoriesPath)
+            ->files()
+            ->name('*.php')
+            ->hasResults();
+    }
 }

@@ -261,6 +261,35 @@ test('mentions the deploying-to-cloud skill only when Cloud is enabled', functio
     'cloud disabled' => false,
 ]);
 
+test('mentions factories only when the project has them', function (bool $hasFactories): void {
+    $databasePath = sys_get_temp_dir().'/boost-database-'.uniqid();
+    File::ensureDirectoryExists($databasePath.'/factories');
+
+    if ($hasFactories) {
+        File::put($databasePath.'/factories/UserFactory.php', '<?php');
+    }
+
+    app()->useDatabasePath($databasePath);
+
+    mockProjectPackages($this->project, new PackageCollection([
+        rosterPackage('laravel/framework', '12.0.0'),
+    ]));
+
+    $guidelines = $this->composer
+        ->config(new GuidelineConfig)
+        ->compose();
+
+    expect($guidelines)
+        ->toContain('When creating new models,')
+        ->toContain('Do not create models without user approval, prefer tests')
+        ->and(str_contains($guidelines, 'factories'))->toBe($hasFactories);
+
+    File::deleteDirectory($databasePath);
+})->with([
+    'with factories' => true,
+    'without factories' => false,
+]);
+
 test('excludes Sail guidelines when Herd is configured', function (): void {
     $packages = new PackageCollection([
         rosterPackage('laravel/framework', '11.0.0'),

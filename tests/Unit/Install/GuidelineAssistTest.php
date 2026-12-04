@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\File;
 use JMac\Testing\Double;
 use Laravel\Boost\Install\GuidelineAssist;
 use Laravel\Boost\Install\GuidelineConfig;
@@ -246,3 +247,32 @@ test('blank executable path config is treated as unset', function (mixed $blank)
     'empty string' => '',
     'false' => false,
 ]);
+
+test('detects factories only when the database factories directory has a PHP file', function (array $files, bool $expected): void {
+    $databasePath = sys_get_temp_dir().'/boost-database-'.uniqid();
+    File::ensureDirectoryExists($databasePath.'/factories');
+
+    foreach ($files as $file) {
+        File::put($databasePath.'/factories/'.$file, '<?php');
+    }
+
+    app()->useDatabasePath($databasePath);
+
+    $assist = new GuidelineAssist($this->project, $this->config);
+
+    expect($assist->hasFactories())->toBe($expected);
+
+    File::deleteDirectory($databasePath);
+})->with([
+    'factory class' => [['UserFactory.php'], true],
+    'empty directory' => [[], false],
+    'only a .gitkeep' => [['.gitkeep'], false],
+]);
+
+test('does not detect factories when the database factories directory is missing', function (): void {
+    app()->useDatabasePath(sys_get_temp_dir().'/boost-missing-database-'.uniqid());
+
+    $assist = new GuidelineAssist($this->project, $this->config);
+
+    expect($assist->hasFactories())->toBeFalse();
+});

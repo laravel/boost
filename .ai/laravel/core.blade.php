@@ -10,7 +10,11 @@
 @scoped(['app/Models/**'])
 ### Model Creation
 
+@if($assist->hasFactories())
 - When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `{{ $assist->artisanCommand('make:model --help') }}` to check the available options.
+@else
+- When creating new models, ask the user if they need any other things, using `{{ $assist->artisanCommand('make:model --help') }}` to check the available options.
+@endif
 @endscoped
 
 @scoped(['app/Http/**', 'routes/**'])
@@ -25,7 +29,9 @@
 @scoped(['tests/**'])
 ## Testing
 
+@if($assist->hasFactories())
 - When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
+@endif
 - Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
 - When creating tests, make use of `{{ $assist->artisanCommand('make:test [options] {name}') }}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
 @endscoped
