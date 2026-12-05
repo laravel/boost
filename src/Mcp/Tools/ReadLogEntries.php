@@ -6,6 +6,7 @@ namespace Laravel\Boost\Mcp\Tools;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
+use Illuminate\Support\Facades\Config;
 use Laravel\Boost\Concerns\ReadsLogs;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -33,6 +34,8 @@ class ReadLogEntries extends Tool
             'entries' => $schema->integer()
                 ->description('Number of log entries to return.')
                 ->required(),
+            'channel' => $schema->string()
+                ->description('The log channel to read, as named in config/logging.php (e.g. "daily"). Defaults to the application\'s default log channel.'),
         ];
     }
 
@@ -47,8 +50,23 @@ class ReadLogEntries extends Tool
             return Response::error('The "entries" argument must be greater than 0.');
         }
 
+        $channel = trim((string) $request->string('channel'));
+
+        // A requested channel must not silently fall back to the default log file.
+        if ($channel !== '') {
+            $channelConfig = Config::get("logging.channels.{$channel}");
+
+            if (! is_array($channelConfig)) {
+                return Response::error("Log channel [{$channel}] is not configured.");
+            }
+
+            if (! isset($this->resolveChannelWithPath($channelConfig)['path'])) {
+                return Response::error("Log channel [{$channel}] does not write to a log file.");
+            }
+        }
+
         // Determine log file path via helper.
-        $logFile = $this->resolveLogFilePath();
+        $logFile = $this->resolveLogFilePath($channel !== '' ? $channel : null);
 
         if (! file_exists($logFile)) {
             return Response::error("Log file not found at {$logFile}");
