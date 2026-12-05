@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
 use Laravel\Boost\Mcp\Tools\ReadLogEntries;
 use Laravel\Mcp\Request;
+use Monolog\Handler\StreamHandler;
 
 function createLogFile(string $path, string $content): void
 {
@@ -250,6 +251,128 @@ it('handles missing channel configuration gracefully', function (): void {
     expect($response)->isToolResult()
         ->toolHasNoError()
         ->toolTextContains('local.DEBUG: Fallback log');
+});
+
+it('reads the requested log channel instead of the default one', function (): void {
+    $defaultLogFile = storage_path('logs'.DIRECTORY_SEPARATOR.'laravel.log');
+    $paymentsLogFile = storage_path('logs'.DIRECTORY_SEPARATOR.'payments.log');
+
+    Config::set('logging.default', 'single');
+    Config::set('logging.channels.single', [
+        'driver' => 'single',
+        'path' => $defaultLogFile,
+    ]);
+    Config::set('logging.channels.payments', [
+        'driver' => 'single',
+        'path' => $paymentsLogFile,
+    ]);
+
+    createLogFile($defaultLogFile, '[2024-01-15 10:00:00] local.INFO: Default channel log');
+    createLogFile($paymentsLogFile, '[2024-01-15 10:01:00] local.ERROR: Payment declined');
+
+    $response = (new ReadLogEntries)->handle(new Request(['entries' => 5, 'channel' => 'payments']));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->and((string) $response->content())->toBe('[2024-01-15 10:01:00] local.ERROR: Payment declined');
+});
+
+it('reads the dated file of a requested daily channel', function (): void {
+    Config::set('logging.default', 'single');
+    Config::set('logging.channels.single', [
+        'driver' => 'single',
+        'path' => storage_path('logs'.DIRECTORY_SEPARATOR.'laravel.log'),
+    ]);
+    Config::set('logging.channels.deprecations', [
+        'driver' => 'daily',
+        'path' => storage_path('logs'.DIRECTORY_SEPARATOR.'deprecations.log'),
+    ]);
+
+    createLogFile(
+        storage_path('logs'.DIRECTORY_SEPARATOR.'deprecations-'.date('Y-m-d').'.log'),
+        '[2024-01-15 10:00:00] local.WARNING: Deprecated call',
+    );
+
+    $response = (new ReadLogEntries)->handle(new Request(['entries' => 1, 'channel' => 'deprecations']));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->toolTextContains('local.WARNING: Deprecated call');
+});
+
+it('reads the default channel when the channel argument is blank', function (): void {
+    $logFile = storage_path('logs'.DIRECTORY_SEPARATOR.'laravel.log');
+
+    Config::set('logging.default', 'single');
+    Config::set('logging.channels.single', [
+        'driver' => 'single',
+        'path' => $logFile,
+    ]);
+
+    createLogFile($logFile, '[2024-01-15 10:00:00] local.INFO: Default channel log');
+
+    $response = (new ReadLogEntries)->handle(new Request(['entries' => 1, 'channel' => ' ']));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->toolTextContains('local.INFO: Default channel log');
+});
+
+it('returns an error instead of the default log when the requested channel is not configured', function (): void {
+    $logFile = storage_path('logs'.DIRECTORY_SEPARATOR.'laravel.log');
+
+    Config::set('logging.default', 'single');
+    Config::set('logging.channels.single', [
+        'driver' => 'single',
+        'path' => $logFile,
+    ]);
+
+    createLogFile($logFile, '[2024-01-15 10:00:00] local.INFO: Default channel log');
+
+    $response = (new ReadLogEntries)->handle(new Request(['entries' => 1, 'channel' => 'payments']));
+
+    expect($response)->isToolResult()
+        ->toolHasError()
+        ->toolTextContains('Log channel [payments] is not configured.')
+        ->toolTextDoesNotContain('Default channel log');
+});
+
+it('returns an error instead of the default log when the requested channel does not write to a file', function (string $channel, array $channels): void {
+    $logFile = storage_path('logs'.DIRECTORY_SEPARATOR.'laravel.log');
+
+    Config::set('logging.default', 'single');
+    Config::set('logging.channels.single', [
+        'driver' => 'single',
+        'path' => $logFile,
+    ]);
+
+    foreach ($channels as $name => $channelConfig) {
+        Config::set("logging.channels.{$name}", $channelConfig);
+    }
+
+    createLogFile($logFile, '[2024-01-15 10:00:00] local.INFO: Default channel log');
+
+    $response = (new ReadLogEntries)->handle(new Request(['entries' => 1, 'channel' => $channel]));
+
+    expect($response)->isToolResult()
+        ->toolHasError()
+        ->toolTextContains("Log channel [{$channel}] does not write to a log file.")
+        ->toolTextDoesNotContain('Default channel log');
+})->with([
+    'stream handler' => ['stderr', [
+        'stderr' => ['driver' => 'monolog', 'handler' => StreamHandler::class, 'handler_with' => ['stream' => 'php://stderr']],
+    ]],
+    'stack without file channels' => ['stack', [
+        'stack' => ['driver' => 'stack', 'channels' => ['syslog']],
+        'syslog' => ['driver' => 'syslog'],
+    ]],
+]);
+
+it('advertises the optional channel argument to MCP clients', function (): void {
+    $schema = (new ReadLogEntries)->toArray()['inputSchema'];
+
+    expect($schema['properties']['channel']['type'])->toBe('string')
+        ->and($schema['required'])->toBe(['entries']);
 });
 
 it('does not serve a truncated entry when the chunk boundary lands inside a stack trace', function (): void {
