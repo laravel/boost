@@ -11,7 +11,11 @@
 @scoped(['app/Models/**'])
 ### Model Creation
 
+@if ($assist->hasDirectory('database/factories'))
 - When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `{{ $assist->artisanCommand('make:model --help') }}` to check the available options.
+@else
+- When creating new models, ask the user if they need any other things, using `{{ $assist->artisanCommand('make:model --help') }}` to check the available options.
+@endif
 @endscoped
 @endif
 
