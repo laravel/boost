@@ -6,6 +6,7 @@
 *.md diff=markdown
 *.php diff=php
 
+/.agents export-ignore
 /.github export-ignore
 /art export-ignore
 /tests export-ignore
@@ -13,6 +14,7 @@
 .editorconfig export-ignore
 .gitattributes export-ignore
 .gitignore export-ignore
+AGENTS.md export-ignore
 CHANGELOG.md export-ignore
 phpstan.neon.dist export-ignore
 phpunit.xml.dist export-ignore
