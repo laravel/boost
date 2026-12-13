@@ -1521,6 +1521,25 @@ test('inertia core guideline matches the installed major version', function (str
     'v3' => ['3.1.1', '# Inertia v3', '# Inertia v2'],
 ]);
 
+test('inertia guideline scopes search-docs to changes that depend on Inertia', function (): void {
+    config(['boost.rules.enabled' => false]);
+
+    $packages = new PackageCollection([
+        rosterPackage('laravel/framework', '12.0.0'),
+        rosterPackage('inertiajs/inertia-laravel', '3.1.1'),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    $config = new GuidelineConfig;
+    $config->hasMcp = true;
+
+    expect($this->composer->config($config)->compose())
+        ->toContain('before changes that depend on Inertia APIs or behavior')
+        ->not->toContain('ALWAYS use `search-docs`')
+        ->not->toContain('Check the documentation before making changes');
+});
+
 test('discovers third-party npm package guidelines', function (): void {
     config(['boost.rules.enabled' => false]);
 

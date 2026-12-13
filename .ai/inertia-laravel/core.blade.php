@@ -3,7 +3,7 @@
 
 - Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
 - Components live in `{{ $assist->inertia()->pagesDirectory() }}` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
-- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
+- Use `search-docs` for version-specific Inertia documentation and code examples before changes that depend on Inertia APIs or behavior.
 @if($assist->hasPackage(\Laravel\Boost\Support\PackageRegistry::INERTIA_REACT))
 - IMPORTANT: Activate `inertia-react-development` when working with Inertia client-side patterns.
 @elseif($assist->hasPackage(\Laravel\Boost\Support\PackageRegistry::INERTIA_VUE))
@@ -15,7 +15,7 @@
 @if($assist->inertia()->gte('3.0.0'))
 # Inertia v3
 
-- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
+- Use all Inertia features from v1, v2, and v3. Check the documentation before changes that use these features.
 - New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
 - Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
 - When using deferred props, add an empty state with a pulsing or animated skeleton.
@@ -29,7 +29,7 @@
 @elseif($assist->inertia()->gte('2.0.0'))
 # Inertia v2
 
-- Use all Inertia features from v1 and v2. Check the documentation before making changes to ensure the correct approach.
+- Use all Inertia features from v1 and v2. Check the documentation before changes that use these features.
 - New features: deferred props, infinite scrolling (merging props + `WhenVisible`), lazy loading on scroll, polling, prefetching.
 - When using deferred props, add an empty state with a pulsing or animated skeleton.
 @else
