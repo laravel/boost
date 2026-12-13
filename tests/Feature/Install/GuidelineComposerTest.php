@@ -1525,15 +1525,19 @@ test('inertia guideline scopes search-docs to changes that depend on Inertia', f
     config(['boost.rules.enabled' => false]);
 
     $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '13.0.0'),
+        rosterPackage('laravel/framework', '12.0.0'),
         rosterPackage('inertiajs/inertia-laravel', '3.1.1'),
     ]);
 
     mockProjectPackages($this->project, $packages);
 
-    expect($this->composer->compose())
+    $config = new GuidelineConfig;
+    $config->hasMcp = true;
+
+    expect($this->composer->config($config)->compose())
         ->toContain('before changes that depend on Inertia APIs or behavior')
-        ->not->toContain('ALWAYS use `search-docs`');
+        ->not->toContain('ALWAYS use `search-docs`')
+        ->not->toContain('Check the documentation before making changes');
 });
 
 test('discovers third-party npm package guidelines', function (): void {
