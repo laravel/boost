@@ -52,21 +52,24 @@ class ReadLogEntries extends Tool
 
         $channel = trim((string) $request->string('channel'));
 
-        // A requested channel must not silently fall back to the default log file.
-        if ($channel !== '') {
+        if ($channel === '') {
+            $logFile = $this->resolveLogFilePath();
+        } else {
+            // A requested channel must not silently fall back to the default log file.
             $channelConfig = Config::get("logging.channels.{$channel}");
 
             if (! is_array($channelConfig)) {
                 return Response::error("Log channel [{$channel}] is not configured.");
             }
 
-            if (! isset($this->resolveChannelWithPath($channelConfig)['path'])) {
-                return Response::error("Log channel [{$channel}] does not write to a log file.");
-            }
-        }
+            $channelConfig = $this->resolveChannelWithPath($channelConfig);
 
-        // Determine log file path via helper.
-        $logFile = $this->resolveLogFilePath($channel !== '' ? $channel : null);
+            if (! isset($channelConfig['path'])) {
+                return Response::error("Log channel [{$channel}] has no log file path that Boost can read.");
+            }
+
+            $logFile = $this->resolveLogFilePathFromConfig($channelConfig);
+        }
 
         if (! file_exists($logFile)) {
             return Response::error("Log file not found at {$logFile}");

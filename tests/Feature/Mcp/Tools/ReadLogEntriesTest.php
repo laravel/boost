@@ -356,7 +356,7 @@ it('returns an error instead of the default log when the requested channel does 
 
     expect($response)->isToolResult()
         ->toolHasError()
-        ->toolTextContains("Log channel [{$channel}] does not write to a log file.")
+        ->toolTextContains("Log channel [{$channel}] has no log file path that Boost can read.")
         ->toolTextDoesNotContain('Default channel log');
 })->with([
     'stream handler' => ['stderr', [
