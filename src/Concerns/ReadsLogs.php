@@ -49,8 +49,16 @@ trait ReadsLogs
         $channel ??= Config::get('logging.default');
         $channelConfig = Config::get("logging.channels.{$channel}");
 
-        $channelConfig = $this->resolveChannelWithPath($channelConfig);
+        return $this->resolveLogFilePathFromConfig($this->resolveChannelWithPath($channelConfig), $default);
+    }
 
+    /**
+     * Resolve the log file path from a channel config already resolved by resolveChannelWithPath().
+     *
+     * @param  array<string, mixed>|null  $channelConfig
+     */
+    protected function resolveLogFilePathFromConfig(?array $channelConfig, ?string $default = null): string
+    {
         $baseLogPath = Arr::get($channelConfig, 'path') ?? $default ?? storage_path('logs/laravel.log');
 
         if (Arr::get($channelConfig, 'driver') === 'daily') {
