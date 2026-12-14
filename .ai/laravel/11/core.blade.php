@@ -3,7 +3,7 @@
 @endphp
 # Laravel 11
 @if($assist->hasMcpEnabled())
-- CRITICAL: ALWAYS use `search-docs` tool for version-specific Laravel documentation and updated code examples.
+- Use `search-docs` for version-specific Laravel documentation and code examples before changes that depend on Laravel APIs or behavior.
 @endif
 @if (file_exists(app_path('Http/Kernel.php')))
 - This project upgraded from Laravel 10 without migrating to the new streamlined Laravel 11 file structure.
