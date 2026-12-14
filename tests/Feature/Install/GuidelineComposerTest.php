@@ -1559,13 +1559,13 @@ test('includes full application testing guidance when the project has its direct
     ]));
 
     $guidelines = withBasePath(
-        ['app/Http', 'app/Models', 'database/factories', 'tests/Feature'],
+        ['app/Http', 'app/Models', 'database/factories', 'database/seeders', 'tests/Feature'],
         fn (): string => $this->composer->compose(),
     );
 
     expect($guidelines)
         ->toContain('prefer named routes and the `route()` function')
-        ->toContain('create useful factories and seeders for them too')
+        ->toContain('When creating new models, create useful factories and seeders for them too. Ask the user')
         ->toContain('prefer tests with factories instead')
         ->toContain('use the factories for the models')
         ->toContain('Most tests should be feature tests.');
@@ -1581,10 +1581,20 @@ test('omits full application testing guidance from a slim project', function ():
     expect($guidelines)
         ->toContain('=== laravel/core rules ===')
         ->toContain('Faker: Use methods such as')
-        ->toContain('When creating new models, ask the user if they need any other things')
+        ->toContain('When creating new models, ask the user')
         ->toContain('prefer tests instead')
         ->not->toContain('URL Generation')
-        ->not->toContain('factories')
+        ->not->toContain('use the factories for the models')
         ->not->toContain('make:test [options] {name}')
         ->not->toContain('Most tests should be feature tests.');
+});
+
+test('keeps seeder guidance in a project without factories', function (): void {
+    mockProjectPackages($this->project, new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]));
+
+    $guidelines = withBasePath(['app/Models', 'database/seeders'], fn (): string => $this->composer->compose());
+
+    expect($guidelines)->toContain('When creating new models, create useful seeders for them too. Ask the user');
 });
