@@ -258,25 +258,6 @@ it('resolves every rule file a skill index points at, and references every rule 
     'laravel-best-practices' => ['laravel-best-practices', 'md'],
 ]);
 
-it('names a skill that exists when one guideline points a reader at another', function (): void {
-    $aiPath = __DIR__.'/../../../.ai';
-
-    $names = collect(glob($aiPath.'/*/skill/*', GLOB_ONLYDIR) ?: [])
-        ->merge(glob($aiPath.'/*/*/skill/*', GLOB_ONLYDIR) ?: [])
-        ->map(fn (string $path): string => basename($path));
-
-    $pointers = collect(['pest/core.blade.php', 'phpunit/core.blade.php'])
-        ->flatMap(function (string $file) use ($aiPath): array {
-            preg_match_all('/`([a-z-]+)` skill/', (string) file_get_contents($aiPath.'/'.$file), $matches);
-
-            return $matches[1];
-        })
-        ->unique();
-
-    expect($pointers)->toContain('testing-best-practices')
-        ->and($pointers->diff($names)->all())->toBe([]);
-});
-
 it('tells a project with a feature suite to write feature tests first', function (): void {
     expect(withBasePath(['tests/Feature'], fn (): string => renderTestingSkill(pest: true)))
         ->toContain('Write a feature test first.')

@@ -57,7 +57,7 @@ it('extracts path-scoped rules into .ai/rules/boost when running boost:install w
     expect($testsFile)->not->toBeNull()
         ->and(File::get($testsFile))
         ->toContain('paths:')
-        ->toContain('Pest')
+        ->toContain('make:test --pest')
         ->toContain('php artisan test --compact');
 
     $claude = File::get($this->tempBasePath.'/CLAUDE.md');
@@ -86,8 +86,8 @@ it('re-inlines everything and removes the managed directory when rules are disab
 
     expect($claude)
         ->toContain('php artisan test --compact')
-        ->toContain('Pest')
-        ->toContain('### Model Creation');
+        ->toContain('make:test --pest')
+        ->toContain('When creating models');
 });
 
 it('falls back to inlining scoped content with a warning when rule syncing fails', function (): void {
@@ -108,8 +108,8 @@ it('falls back to inlining scoped content with a warning when rule syncing fails
 
     expect($claude)
         ->toContain('php artisan test --compact')
-        ->toContain('Pest')
-        ->toContain('### Model Creation');
+        ->toContain('make:test --pest')
+        ->toContain('When creating models');
 });
 
 it('aborts instead of re-inlining when both rule syncing and cleanup fail', function (): void {
