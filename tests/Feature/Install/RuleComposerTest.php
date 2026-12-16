@@ -76,7 +76,7 @@ test('discovers a scoped block for an installed package', function (): void {
 
     expect($pestRule)->not->toBeNull()
         ->and($pestRule['paths'])->toBe(['tests/**'])
-        ->and($pestRule['content'])->toContain('Pest')
+        ->and($pestRule['content'])->toContain('make:test --pest')
         ->and($pestRule['content'])->not->toContain('@scoped')
         ->and($pestRule['content'])->not->toContain('@endscoped');
 });
@@ -105,20 +105,17 @@ test('a guideline with multiple scoped blocks produces one rule entry per block'
     $rules = (new RuleComposer($this->guidelines))->rules();
     $laravelBlocks = $rules->filter(fn (array $rule, string $key): bool => str_starts_with($key, 'laravel/core#'));
 
-    expect($laravelBlocks)->toHaveCount(3);
+    expect($laravelBlocks)->toHaveCount(2);
 
     $modelsBlock = $laravelBlocks->first(fn (array $rule): bool => $rule['paths'] === ['app/Models/**']);
     $apisBlock = $laravelBlocks->first(fn (array $rule): bool => $rule['paths'] === ['app/Http/**', 'routes/**']);
-    $testsBlock = $laravelBlocks->first(fn (array $rule): bool => $rule['paths'] === ['tests/**']);
 
     expect($modelsBlock)->not->toBeNull()
-        ->and($modelsBlock['content'])->toContain('Model Creation')
-        ->and($modelsBlock['content'])->not->toContain('Faker')
+        ->and($modelsBlock['content'])->toContain('When creating models')
+        ->and($modelsBlock['content'])->not->toContain('Eloquent API Resources')
         ->and($apisBlock)->not->toBeNull()
         ->and($apisBlock['content'])->toContain('Eloquent API Resources')
-        ->and($testsBlock)->not->toBeNull()
-        ->and($testsBlock['content'])->toContain('Faker')
-        ->and($testsBlock['content'])->not->toContain('Model Creation');
+        ->and($apisBlock['content'])->not->toContain('When creating models');
 });
 
 test('excludes rules for a package excluded by priority', function (): void {
@@ -243,24 +240,18 @@ test('two scoped guideline files from one third-party package each produce a rul
 });
 
 test('composeManaged merges rules that share the exact same paths into one file', function (): void {
-    $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '11.0.0'),
-        rosterPackage('laravel/wayfinder', '1.0.0'),
-        rosterPackage('@inertiajs/react', '2.1.0'),
-        rosterPackage('inertiajs/inertia-laravel', '2.1.0'),
-    ]);
+    withThirdPartyPackages([
+        'some/alpha' => ['core.md' => "# Alpha\n\n@scoped(['resources/js/**'])\nAlpha JS rule.\n@endscoped\n"],
+        'some/beta' => ['core.md' => "# Beta\n\n@scoped(['resources/js/**'])\nBeta JS rule.\n@endscoped\n"],
+    ], function (): void {
+        $managed = (new RuleComposer($this->guidelines))->composeManaged();
+        $merged = $managed->filter(fn (array $file): bool => $file['paths'] === ['resources/js/**']);
 
-    mockProjectPackages($this->project, $packages);
-
-    $managed = (new RuleComposer($this->guidelines))->composeManaged();
-
-    // wayfinder and inertia-react both scope to resources/js/**, so they merge into one file.
-    $merged = $managed->first(fn (array $file): bool => $file['paths'] === ['resources/js/**']);
-
-    expect($merged)->not->toBeNull()
-        ->and($merged['content'])
-        ->toContain('Laravel Wayfinder')
-        ->toContain('Inertia + React');
+        expect($merged)->toHaveCount(1)
+            ->and($merged->first()['content'])
+            ->toContain('Alpha JS rule')
+            ->toContain('Beta JS rule');
+    });
 });
 
 test('composeManaged groups rules with different paths into separate files', function (): void {
@@ -281,7 +272,7 @@ test('composeManaged groups rules with different paths into separate files', fun
         ->and($livewireFile)->not->toBeNull()
         ->and($testsFile)->not->toBeNull()
         ->and($livewireFile)->not->toBe($testsFile)
-        ->and($livewireFile['content'])->not->toContain('Pest')
+        ->and($livewireFile['content'])->not->toContain('make:test --pest')
         ->and($testsFile['content'])->not->toContain('Livewire');
 });
 
