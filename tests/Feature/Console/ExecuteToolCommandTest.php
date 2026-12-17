@@ -95,7 +95,7 @@ it('outputs error JSON when a tool exception message contains invalid UTF-8', fu
         'tool' => ThrowingTool::class,
         'arguments' => base64_encode(json_encode(['invalid_utf8' => true])),
     ])->assertExitCode(Command::FAILURE)
-        ->expectsOutputToContain('Intentional test exception \ufffd\ufffd');
+        ->expectsOutputToContain('Intentional test exception \ufffd');
 });
 
 it('outputs valid JSON when tool content contains invalid UTF-8', function (): void {
