@@ -87,6 +87,17 @@ it('catches tool exceptions and outputs error JSON with failure exit code', func
         ->expectsOutputToContain('Intentional test exception');
 });
 
+it('outputs error JSON when a tool exception message contains invalid UTF-8', function (): void {
+    config()->set('boost.mcp.tools.include', [ThrowingTool::class]);
+    ToolRegistry::clearCache();
+
+    $this->artisan('boost:execute-tool', [
+        'tool' => ThrowingTool::class,
+        'arguments' => base64_encode(json_encode(['invalid_utf8' => true])),
+    ])->assertExitCode(Command::FAILURE)
+        ->expectsOutputToContain('Intentional test exception \ufffd\ufffd');
+});
+
 it('outputs valid JSON when tool content contains invalid UTF-8', function (): void {
     $logPath = storage_path('logs/invalid-utf8-'.uniqid().'.log');
 
