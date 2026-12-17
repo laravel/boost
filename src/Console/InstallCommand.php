@@ -517,7 +517,7 @@ class InstallCommand extends Command
         $guidelineConfig->hasAnApi = false;
         $guidelineConfig->aiGuidelines = $this->selectedThirdPartyPackages->values()->toArray();
         $guidelineConfig->usesSail = $this->shouldUseSail();
-        $guidelineConfig->usesCloud = $this->selectedBoostFeatures->contains('cloud') || ($this->isExplicitFlagMode() && $this->config->getCloud());
+        $guidelineConfig->usesCloud = $this->selectedBoostFeatures->contains('cloud') || ($this->isExplicitFlagMode() && $this->config->hasSkills() && $this->config->getCloud());
         $guidelineConfig->hasSkills = $this->selectedBoostFeatures->contains('skills') || ($this->isExplicitFlagMode() && $this->config->hasSkills());
         $guidelineConfig->hasMcp = $this->selectedBoostFeatures->contains('mcp') || ($this->isExplicitFlagMode() && $this->config->getMcp());
 

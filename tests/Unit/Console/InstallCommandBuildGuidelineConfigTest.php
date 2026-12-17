@@ -112,6 +112,7 @@ test('hasSkills is false when skills are in stored config but running interactiv
 
 test('usesCloud is true when cloud is in stored config and running in explicit flag mode', function (): void {
     $config = new Config;
+    $config->setSkills(['deploying-to-cloud']);
     $config->setCloud(true);
 
     $guidelineConfig = buildGuidelineConfigWith(
@@ -121,4 +122,16 @@ test('usesCloud is true when cloud is in stored config and running in explicit f
     );
 
     expect($guidelineConfig->usesCloud)->toBeTrue();
+});
+
+test('usesCloud is false in explicit flag mode when no skills are stored', function (): void {
+    $config = new Config;
+
+    $guidelineConfig = buildGuidelineConfigWith(
+        collect(['guidelines']),
+        $config,
+        explicitFlagMode: true,
+    );
+
+    expect($guidelineConfig->usesCloud)->toBeFalse();
 });
