@@ -1,6 +1,30 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/boost/compare/v2.11.1...main)
+## [Unreleased](https://github.com/laravel/boost/compare/v2.11.2...main)
+
+## [v2.11.2](https://github.com/laravel/boost/compare/v2.11.1...v2.11.2) - 2026-12-18
+
+### What's Changed
+
+* Only skip SSL verification for local .test API URLs by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1118
+* Add agent guidance by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1119
+* Scope Inertia search-docs guidance to changes that depend on Inertia by [@skylight96](https://github.com/skylight96) in https://github.com/laravel/boost/pull/1117
+* Support log channels in read-log-entries by [@officialasishkumar](https://github.com/officialasishkumar) in https://github.com/laravel/boost/pull/1115
+* Only mention factories when the project has them by [@kaue-magalhaes](https://github.com/kaue-magalhaes) in https://github.com/laravel/boost/pull/1113
+* Fix tool output with invalid UTF-8 by [@sazzadurrahmaan](https://github.com/sazzadurrahmaan) in https://github.com/laravel/boost/pull/1122
+* Bump stefanzweifel/git-auto-commit-action from 7.2.1 to 7.3.1 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/1125
+* Add laravel 13 guidelines by [@hackel](https://github.com/hackel) in https://github.com/laravel/boost/pull/1123
+* Keep skills section on partial updates by [@sazzadurrahmaan](https://github.com/sazzadurrahmaan) in https://github.com/laravel/boost/pull/1121
+* Return binary query values as hex by [@sazzadurrahmaan](https://github.com/sazzadurrahmaan) in https://github.com/laravel/boost/pull/1120
+
+### New Contributors
+
+* [@skylight96](https://github.com/skylight96) made their first contribution in https://github.com/laravel/boost/pull/1117
+* [@officialasishkumar](https://github.com/officialasishkumar) made their first contribution in https://github.com/laravel/boost/pull/1115
+* [@kaue-magalhaes](https://github.com/kaue-magalhaes) made their first contribution in https://github.com/laravel/boost/pull/1113
+* [@hackel](https://github.com/hackel) made their first contribution in https://github.com/laravel/boost/pull/1123
+
+**Full Changelog**: https://github.com/laravel/boost/compare/v2.11.1...v2.11.2
 
 ## [v2.11.1](https://github.com/laravel/boost/compare/v2.11.0...v2.11.1) - 2026-12-01
 
@@ -58,8 +82,8 @@
 * Remove security policy in favor of the org-wide default by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1075
 * Remove the application-info MCP tool by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1074
 * Tighten the prose of the bundled skills by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1076
-* Bump shivammathur/setup-php from 2.37.2 to 2.40.0 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/1077
-* Bump stefanzweifel/git-auto-commit-action from 7.2.0 to 7.2.1 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/1085
+* Bump shivammathur/setup-php from 2.37.2 to 2.40.0 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/1077
+* Bump stefanzweifel/git-auto-commit-action from 7.2.0 to 7.2.1 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/1085
 * Only suggest `composer run dev` when the app defines a dev script by [@cjmellor](https://github.com/cjmellor) in https://github.com/laravel/boost/pull/1083
 * Preserve executable permissions on remote skill scripts by [@imsvidskiy](https://github.com/imsvidskiy) in https://github.com/laravel/boost/pull/1082
 * Remove the full suite instruction from the Pest guideline by [@cjmellor](https://github.com/cjmellor) in https://github.com/laravel/boost/pull/1084
@@ -153,7 +177,7 @@
 
 ### What's Changed
 
-* Bump the github-actions group with 2 updates by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/1020
+* Bump the github-actions group with 2 updates by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/1020
 * Point the skill sync workflow at the renamed deploying-to-cloud folder in cloud-cli by [@sulimanbenhalim](https://github.com/sulimanbenhalim) in https://github.com/laravel/boost/pull/1021
 * Support laravel/mcp 1.x by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1028
 
@@ -318,11 +342,11 @@
 
 ### What's Changed
 
-* [2.x] Update .gitattributes export ignore entries by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/boost/pull/886
+* \[2.x\] Update .gitattributes export ignore entries by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/boost/pull/886
 * Make third-party guideline discovery the default in boost:update by [@paulinevos](https://github.com/paulinevos) in https://github.com/laravel/boost/pull/882
-* Bump actions/checkout from 7.0.0 to 7.0.1 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/890
+* Bump actions/checkout from 7.0.0 to 7.0.1 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/890
 * Journal and Infer Conventions by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/891
-* Refactor scope methods to use #[Scope] attribute by [@mathcrln](https://github.com/mathcrln) in https://github.com/laravel/boost/pull/902
+* Refactor scope methods to use #\[Scope\] attribute by [@mathcrln](https://github.com/mathcrln) in https://github.com/laravel/boost/pull/902
 * Only offer the Laravel Cloud integration when skills are being installed by [@ohnotnow](https://github.com/ohnotnow) in https://github.com/laravel/boost/pull/909
 * Skip vendor guidelines that fail to render instead of crashing by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/911
 
@@ -375,14 +399,14 @@
 
 ### What's Changed
 
-* Bump actions/checkout from 6.0.2 to 6.0.3 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/848
+* Bump actions/checkout from 6.0.2 to 6.0.3 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/848
 * Add MCP server icon metadata by [@sneycampos](https://github.com/sneycampos) in https://github.com/laravel/boost/pull/849
 * Remove circular MCP server icon test by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/853
 * feat(pint): add --dirty flag for faster formatting by [@calebdw](https://github.com/calebdw) in https://github.com/laravel/boost/pull/845
 * fix: guard non-interactive mode in selectThirdPartyPackages and selectIntegrations by [@impruthvi](https://github.com/impruthvi) in https://github.com/laravel/boost/pull/839
-* Bump shivammathur/setup-php from 2.37.1 to 2.37.2 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/854
+* Bump shivammathur/setup-php from 2.37.1 to 2.37.2 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/854
 * docs: use handle() in action class example instead of execute by [@3bd-ulrahman](https://github.com/3bd-ulrahman) in https://github.com/laravel/boost/pull/858
-* Bump actions/checkout from 6.0.3 to 7.0.0 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/860
+* Bump actions/checkout from 6.0.3 to 7.0.0 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/860
 * fix: make MCP tool timeout configurable by [@jstar0](https://github.com/jstar0) in https://github.com/laravel/boost/pull/856
 * feat: add Pi agent support by [@cyrodjohn](https://github.com/cyrodjohn) in https://github.com/laravel/boost/pull/841
 * Testing with interactive ptys by [@ohnotnow](https://github.com/ohnotnow) in https://github.com/laravel/boost/pull/859
@@ -400,14 +424,14 @@
 
 ### What's Changed
 
-* Bump actions/checkout from 6.0.2 to 6.0.3 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/848
+* Bump actions/checkout from 6.0.2 to 6.0.3 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/848
 * Add MCP server icon metadata by [@sneycampos](https://github.com/sneycampos) in https://github.com/laravel/boost/pull/849
 * Remove circular MCP server icon test by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/853
 * feat(pint): add --dirty flag for faster formatting by [@calebdw](https://github.com/calebdw) in https://github.com/laravel/boost/pull/845
 * fix: guard non-interactive mode in selectThirdPartyPackages and selectIntegrations by [@impruthvi](https://github.com/impruthvi) in https://github.com/laravel/boost/pull/839
-* Bump shivammathur/setup-php from 2.37.1 to 2.37.2 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/854
+* Bump shivammathur/setup-php from 2.37.1 to 2.37.2 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/854
 * docs: use handle() in action class example instead of execute by [@3bd-ulrahman](https://github.com/3bd-ulrahman) in https://github.com/laravel/boost/pull/858
-* Bump actions/checkout from 6.0.3 to 7.0.0 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/860
+* Bump actions/checkout from 6.0.3 to 7.0.0 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/860
 * fix: make MCP tool timeout configurable by [@jstar0](https://github.com/jstar0) in https://github.com/laravel/boost/pull/856
 * feat: add Pi agent support by [@cyrodjohn](https://github.com/cyrodjohn) in https://github.com/laravel/boost/pull/841
 * Testing with interactive ptys by [@ohnotnow](https://github.com/ohnotnow) in https://github.com/laravel/boost/pull/859
@@ -481,7 +505,7 @@
 * Remove redundant guidance to read .env directly by [@loadinglucian](https://github.com/loadinglucian) in https://github.com/laravel/boost/pull/801
 * Preserve empty objects in MCP JSON config files by [@mwikala](https://github.com/mwikala) in https://github.com/laravel/boost/pull/793
 * Pin GitHub Actions to commit SHAs and add Dependabot config by [@joetannenbaum](https://github.com/joetannenbaum) in https://github.com/laravel/boost/pull/804
-* Bump shivammathur/setup-php from 2.37.0 to 2.37.1 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/boost/pull/806
+* Bump shivammathur/setup-php from 2.37.0 to 2.37.1 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/806
 * Sync Flux UI free/pro component lists with fluxui.dev by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/808
 * Omit cwd from Codex MCP config to fix Sail and worktree issues by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/809
 * Add Tinker MCP tool (opt-in via config) by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/807
@@ -1231,9 +1255,9 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 ### What's Changed
 
 * Correct grammar in Editor Setup header by [@tooshay](https://github.com/tooshay) in https://github.com/laravel/boost/pull/381
-* [1.x] chore: improve workflow by [@MrPunyapal](https://github.com/MrPunyapal) in https://github.com/laravel/boost/pull/385
+* \[1.x\] chore: improve workflow by [@MrPunyapal](https://github.com/MrPunyapal) in https://github.com/laravel/boost/pull/385
 * Simplify tool and resource discovery logic in MCP by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/383
-* [1.x] chore: improve tests by [@MrPunyapal](https://github.com/MrPunyapal) in https://github.com/laravel/boost/pull/386
+* \[1.x\] chore: improve tests by [@MrPunyapal](https://github.com/MrPunyapal) in https://github.com/laravel/boost/pull/386
 * Add Resource and Prompts for Package Guidelines by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/389
 * Bump laravel/mcp package version by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/393
 * Allow configurable guideline paths for AI agents by [@jordanpartridge](https://github.com/jordanpartridge) in https://github.com/laravel/boost/pull/392
@@ -1324,7 +1348,7 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 
 ### What's Changed
 
-* [1.x] Fix: WSL by changing 'wsl' to 'wsl.exe' in MCP config by [@MrPunyapal](https://github.com/MrPunyapal) in https://github.com/laravel/boost/pull/338
+* \[1.x\] Fix: WSL by changing 'wsl' to 'wsl.exe' in MCP config by [@MrPunyapal](https://github.com/MrPunyapal) in https://github.com/laravel/boost/pull/338
 * Add wayfinder guidelines by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/327
 * Update Readme about .gitignore files by [@chinmaypurav](https://github.com/chinmaypurav) in https://github.com/laravel/boost/pull/307
 * Update Tailwind v4+ guidelines  by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/321
@@ -1342,8 +1366,8 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 
 * feat: add opencode support by [@calebdw](https://github.com/calebdw) in https://github.com/laravel/boost/pull/88
 * Fix Invalid Argument Error with MCP tool by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/323
-* [1.x] Refactor to use first-class callable by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/315
-* [1.x] Sail Support for Boost by [@NIAN97](https://github.com/NIAN97) in https://github.com/laravel/boost/pull/303
+* \[1.x\] Refactor to use first-class callable by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/315
+* \[1.x\] Sail Support for Boost by [@NIAN97](https://github.com/NIAN97) in https://github.com/laravel/boost/pull/303
 * Remove duplicate code in GuidelineComposer.php by [@phpfour](https://github.com/phpfour) in https://github.com/laravel/boost/pull/331
 * Handle `@volt` directives in GuidelineComposer by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/333
 
@@ -1356,7 +1380,7 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 
 ## [v1.6.0](https://github.com/laravel/boost/compare/v1.5.1...v1.6.0) - 2025-10-28
 
-* [1.x] Add support for markdown files by [@adrum](https://github.com/adrum) in https://github.com/laravel/boost/pull/319
+* \[1.x\] Add support for markdown files by [@adrum](https://github.com/adrum) in https://github.com/laravel/boost/pull/319
 
 ## [v1.5.1](https://github.com/laravel/boost/compare/v1.5.0...v1.5.1) - 2025-10-25
 
@@ -1388,7 +1412,7 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 
 ### What's Changed
 
-* [1.x] Add Support for Custom Code Environments by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/280
+* \[1.x\] Add Support for Custom Code Environments by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/280
 * Fix boolean parameter handling in ListRoutes MCP tool by [@systempath](https://github.com/systempath) in https://github.com/laravel/boost/pull/279
 * Fix Laravel 10 bootstrap/app.php Documentation Inaccuracy by [@paulschoeman](https://github.com/paulschoeman) in https://github.com/laravel/boost/pull/224
 
@@ -1415,7 +1439,7 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 
 ### What's Changed
 
-* [1.x] Update token limit default to 3000 tokens in SearchDocs by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/293
+* \[1.x\] Update token limit default to 3000 tokens in SearchDocs by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/293
 
 **Full Changelog**: https://github.com/laravel/boost/compare/v1.3.1...v1.3.2
 
@@ -1423,7 +1447,7 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 
 ### What's Changed
 
-* [1.x] Update laravel/mcp dependency to support 0.3.0 version by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/297
+* \[1.x\] Update laravel/mcp dependency to support 0.3.0 version by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/297
 
 **Full Changelog**: https://github.com/laravel/boost/compare/v1.3.0...v1.3.1
 
@@ -1431,7 +1455,7 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 
 ### What's Changed
 
-* [1.x] Adds `boost:update` + allows package authors to publish guidelines by [@nunomaduro](https://github.com/nunomaduro) in https://github.com/laravel/boost/pull/277
+* \[1.x\] Adds `boost:update` + allows package authors to publish guidelines by [@nunomaduro](https://github.com/nunomaduro) in https://github.com/laravel/boost/pull/277
 
 **Full Changelog**: https://github.com/laravel/boost/compare/v1.2.1...v1.3.0
 
@@ -1583,7 +1607,7 @@ You can find the upgrade guide for version 2.x [here](https://github.com/laravel
 ### What's Changed
 
 * fix: Prevent install command from breaking when `/tests` doesn't exist by [@sagalbot](https://github.com/sagalbot) in https://github.com/laravel/boost/pull/93
-* [1.x] Add enabled option to `config/boost.php`. by [@xiCO2k](https://github.com/xiCO2k) in https://github.com/laravel/boost/pull/143
+* \[1.x\] Add enabled option to `config/boost.php`. by [@xiCO2k](https://github.com/xiCO2k) in https://github.com/laravel/boost/pull/143
 
 ### New Contributors
 
