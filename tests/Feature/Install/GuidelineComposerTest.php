@@ -10,6 +10,7 @@ use Laravel\Boost\Install\GuidelineAssist;
 use Laravel\Boost\Install\GuidelineComposer;
 use Laravel\Boost\Install\GuidelineConfig;
 use Laravel\Boost\Install\Herd;
+use Laravel\Boost\Install\Sail;
 use Laravel\Boost\Support\Composer;
 use Laravel\Boost\Support\Npm;
 use Laravel\Boost\Support\RenderFailures;
@@ -47,6 +48,23 @@ test('includes starter kit guidelines when composer.json declares one', function
     expect($guidelines)
         ->toContain('=== kits/agent-kit rules ===')
         ->toContain('Laravel Agent Kit');
+});
+
+test('starter kit guideline commands run through Sail when the project uses it', function (): void {
+    (new OverriddenDouble($this->project))->allows('starterKit')->returns('laravel/agent-kit');
+
+    mockProjectPackages($this->project, new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]));
+
+    $config = new GuidelineConfig;
+    $config->usesSail = true;
+
+    expect($this->composer->config($config)->compose())
+        ->toContain(Sail::DEFAULT_BINARY_PATH.' artisan make:agent')
+        ->toContain(Sail::DEFAULT_BINARY_PATH.' artisan converse:chat {bot}')
+        ->toContain(Sail::DEFAULT_BINARY_PATH.' composer run dev')
+        ->not->toContain('php artisan');
 });
 
 test('excludes starter kit guidelines when composer.json declares none', function (): void {
