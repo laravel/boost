@@ -24,7 +24,7 @@ class DatabaseQuery extends Tool
     /**
      * The tool's description.
      */
-    protected string $description = 'Execute a read-only SQL query against the configured database.';
+    protected string $description = 'Execute a read-only SQL query against the configured database. Binary values are returned as 0x-prefixed hex.';
 
     /**
      * Get the tool's input schema.
@@ -68,7 +68,7 @@ class DatabaseQuery extends Tool
             }
 
             return Response::json(
-                $this->runSelectViaReadOnlyTransaction($connection, $query)
+                $this->encodeBinaryValues($this->runSelectViaReadOnlyTransaction($connection, $query))
             );
         } catch (Throwable $throwable) {
             return Response::error('Query failed: '.$throwable->getMessage());
@@ -110,6 +110,32 @@ class DatabaseQuery extends Tool
                 $connection->statement('PRAGMA query_only = OFF');
             }
         }
+    }
+
+    /**
+     * Encode binary values as hex so the rows can be returned as JSON.
+     *
+     * @param  array<int, object>  $rows
+     * @return array<int, object>
+     */
+    protected function encodeBinaryValues(array $rows): array
+    {
+        return array_map(fn (object $row): object => (object) array_map($this->encodeBinaryValue(...), (array) $row), $rows);
+    }
+
+    /**
+     * Encode a single binary value (string or stream) as 0x-prefixed hex.
+     *
+     * Rows carry no column types, so binary values that happen to be valid UTF-8 are returned unchanged.
+     */
+    protected function encodeBinaryValue(mixed $value): mixed
+    {
+        // PostgreSQL returns bytea columns as streams.
+        if (is_resource($value)) {
+            return '0x'.bin2hex((string) stream_get_contents($value));
+        }
+
+        return is_string($value) && ! mb_check_encoding($value, 'UTF-8') ? '0x'.bin2hex($value) : $value;
     }
 
     /**
