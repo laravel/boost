@@ -46,9 +46,13 @@ class BoostServiceProvider extends ServiceProvider
 
         $this->app->singleton(BoostManager::class, fn (): BoostManager => new BoostManager);
 
-        $this->app->singleton(ProjectManager::class, fn (): ProjectManager => is_testbench_cli()
-            ? new TestbenchProjectManager
-            : new ProjectManager);
+        $this->app->singletonIf(ProjectManager::class, fn (): ProjectManager => new ProjectManager);
+
+        // Roster binds its own ProjectManager, and its provider may register after Boost's. Extending
+        // the binding, rather than replacing it, keeps scanning the package whichever registers last.
+        if (is_testbench_cli()) {
+            $this->app->extend(ProjectManager::class, fn (): ProjectManager => new TestbenchProjectManager);
+        }
 
         $this->app->singleton(GuidelineConfig::class, function (): GuidelineConfig {
             $config = new GuidelineConfig;
