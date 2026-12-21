@@ -1540,6 +1540,24 @@ test('inertia guideline scopes search-docs to changes that depend on Inertia', f
         ->not->toContain('Check the documentation before making changes');
 });
 
+test('volt guideline scopes search-docs to changes that depend on Volt', function (): void {
+    config(['boost.rules.enabled' => false]);
+
+    $packages = new PackageCollection([
+        rosterPackage('laravel/framework', '12.0.0'),
+        rosterPackage('livewire/volt', '1.0.0'),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    $config = new GuidelineConfig;
+    $config->hasMcp = true;
+
+    expect($this->composer->config($config)->compose())
+        ->toContain('before changes that depend on Volt APIs or behavior')
+        ->not->toContain('Always use `search-docs`');
+});
+
 test('discovers third-party npm package guidelines', function (): void {
     config(['boost.rules.enabled' => false]);
 
