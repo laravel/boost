@@ -102,7 +102,7 @@ class Config
 
     public function getCloud(): bool
     {
-        return $this->get('cloud', true);
+        return $this->get('cloud', false);
     }
 
     public function setSail(bool $useSail): void

@@ -87,6 +87,20 @@ it('reads the legacy nightwatch_mcp key when the new nightwatch key is absent', 
     expect((new Config)->getNightwatch())->toBeTrue();
 });
 
+it('defaults cloud to false', function (): void {
+    $config = new Config;
+
+    expect($config->getCloud())->toBeFalse();
+
+    $config->setCloud(true);
+
+    expect($config->getCloud())->toBeTrue();
+
+    $config->setCloud(false);
+
+    expect($config->getCloud())->toBeFalse();
+});
+
 it('may store and retrieve packages', function (): void {
     $config = new Config;
 
