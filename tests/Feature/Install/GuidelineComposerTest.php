@@ -418,6 +418,31 @@ test('includes the project rules pointer when rules are enabled and MCP is on', 
         ->toContain('.ai/rules');
 });
 
+test('mentions .ai/rules/boost only when scoped guidelines are enabled', function (bool $scoped): void {
+    config()->set('boost.rules.enabled', true);
+    config()->set('boost.rules.scoped_guidelines', $scoped);
+
+    mockProjectPackages($this->project, new PackageCollection([
+        rosterPackage('laravel/framework', '11.0.0'),
+    ]));
+
+    $config = new GuidelineConfig;
+    $config->hasMcp = true;
+
+    $guidelines = $this->composer->config($config)->compose();
+
+    expect($guidelines)->toContain('@.ai/rules/index.md');
+
+    if ($scoped) {
+        expect($guidelines)->toContain('path-scoped framework guidelines under `.ai/rules/boost`');
+    } else {
+        expect($guidelines)->not->toContain('.ai/rules/boost');
+    }
+})->with([
+    'scoped guidelines on' => [true],
+    'scoped guidelines off' => [false],
+]);
+
 test('omits the project rules pointer when rules are disabled', function (): void {
     config()->set('boost.rules.enabled', false);
 
