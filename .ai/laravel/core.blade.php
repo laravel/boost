@@ -2,6 +2,7 @@
 /** @var \Laravel\Boost\Install\GuidelineAssist $assist */
 @endphp
 - Create files with `{{ $assist->artisanCommand('make:') }}` commands.
+- To apply or verify a migration, run `{{ $assist->artisanCommand('migrate') }}`. Run `migrate:fresh`, `migrate:refresh`, `migrate:reset`, or `db:wipe` only when the user asks, because they drop every table.
 
 @if (is_dir(app_path('Models')))
 @scoped(['app/Models/**'])
