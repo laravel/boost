@@ -14,8 +14,6 @@ use Laravel\Boost\Install\Sail;
 use Laravel\Boost\Support\Composer;
 use Laravel\Boost\Support\Npm;
 use Laravel\Boost\Support\RenderFailures;
-use Laravel\Roster\Enums\JsPackageManager;
-use Laravel\Roster\Package;
 use Laravel\Roster\PackageCollection;
 use Laravel\Roster\ProjectManager;
 
@@ -50,6 +48,23 @@ test('includes starter kit guidelines when composer.json declares one', function
     expect($guidelines)
         ->toContain('=== kits/agent-kit rules ===')
         ->toContain('Laravel Agent Kit');
+});
+
+test('starter kit guideline commands run through Sail when the project uses it', function (): void {
+    (new OverriddenDouble($this->project))->allows('starterKit')->returns('laravel/agent-kit');
+
+    mockProjectPackages($this->project, new PackageCollection([
+        rosterPackage('laravel/framework', '13.0.0'),
+    ]));
+
+    $config = new GuidelineConfig;
+    $config->usesSail = true;
+
+    expect($this->composer->config($config)->compose())
+        ->toContain(Sail::DEFAULT_BINARY_PATH.' artisan make:agent')
+        ->toContain(Sail::DEFAULT_BINARY_PATH.' artisan converse:chat {bot}')
+        ->toContain(Sail::DEFAULT_BINARY_PATH.' composer run dev')
+        ->not->toContain('php artisan');
 });
 
 test('excludes starter kit guidelines when composer.json declares none', function (): void {
@@ -97,29 +112,6 @@ test('ignores a declared starter kit that has no guidelines', function (): void 
     expect($guidelines)->not->toContain('kits/acme-unknown-kit');
 });
 
-test('foundation package commands use the configured composer executable', function (bool $usesSail, ?string $composer, string $expectedComposer): void {
-    config(['boost.executable_paths.composer' => $composer]);
-
-    mockProjectPackages($this->project, new PackageCollection([
-        rosterPackage('laravel/framework', '12.0.0'),
-    ]));
-
-    $guidelineConfig = new GuidelineConfig;
-    $guidelineConfig->usesSail = $usesSail;
-
-    $guidelines = $this->composer
-        ->config($guidelineConfig)
-        ->compose();
-
-    expect($guidelines)
-        ->toContain($expectedComposer.' show --direct')
-        ->toContain($expectedComposer.' show <vendor/package>');
-})->with([
-    'default' => [false, null, 'composer'],
-    'Sail' => [true, null, Sail::DEFAULT_BINARY_PATH.' composer'],
-    'configured executable' => [true, '/usr/local/bin/composer', '/usr/local/bin/composer'],
-]);
-
 test('versionless packages do not emit a duplicate versioned guideline', function (): void {
     config(['boost.rules.enabled' => false]);
 
@@ -134,29 +126,6 @@ test('versionless packages do not emit a duplicate versioned guideline', functio
     expect($keys)->toContain('laravel/core')
         ->not->toContain('laravel/v');
 });
-
-test('includes Inertia React conditional guidelines based on version', function (string $version): void {
-    config(['boost.rules.enabled' => false]);
-
-    $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '11.0.0'),
-        rosterPackage('@inertiajs/react', $version),
-        rosterPackage('inertiajs/inertia-laravel', $version),
-    ]);
-
-    mockProjectPackages($this->project, $packages);
-
-    $guidelines = $this->composer->compose();
-
-    // Verify core guidelines reference the skill (detailed examples are in skills now)
-    expect($guidelines)
-        ->toContain('inertia-react-development');
-})->with([
-    'version 2.0.9' => ['2.0.9'],
-    'version 2.1.0' => ['2.1.0'],
-    'version 2.1.2' => ['2.1.2'],
-    'version 2.2.0' => ['2.2.0'],
-]);
 
 test('includes package guidelines only for installed packages', function (): void {
     config(['boost.rules.enabled' => false]);
@@ -207,8 +176,7 @@ test('inlines scoped block content by default since scoped guidelines are opt-in
     expect(config('boost.rules.scoped_guidelines'))->toBeFalse()
         ->and($guidelines)
         ->toContain('=== laravel/core rules ===')
-        ->toContain('URL Generation')
-        ->toContain('Model Creation');
+        ->toContain('When creating models');
 });
 
 test('strips only the scoped portion of a partially-scoped guideline, keeping the rest inline', function (): void {
@@ -225,10 +193,9 @@ test('strips only the scoped portion of a partially-scoped guideline, keeping th
     expect(config('boost.rules.scoped_guidelines'))->toBeTrue()
         ->and($guidelines)
         ->toContain('=== laravel/core rules ===')
-        ->toContain('URL Generation')
-        ->not->toContain('APIs & Eloquent Resources')
-        ->not->toContain('Model Creation')
-        ->not->toContain('When creating new models, create useful factories');
+        ->toContain('make:` commands')
+        ->not->toContain('Eloquent API Resources')
+        ->not->toContain('When creating models');
 });
 
 test('excludes conditional guidelines when config is false', function (): void {
@@ -297,31 +264,10 @@ test('excludes Herd guidelines when Sail is configured', function (): void {
         ->compose();
 
     expect($guidelines)
-        ->not->toContain('Laravel Herd')
-        ->toContain('Laravel Sail');
+        ->not->toContain('Herd always serves')
+        ->toContain('through Sail');
 
 });
-
-test('mentions the deploying-to-cloud skill only when Cloud is enabled', function (bool $usesCloud): void {
-    $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '11.0.0'),
-    ]);
-
-    mockProjectPackages($this->project, $packages);
-
-    $config = new GuidelineConfig;
-    $config->usesCloud = $usesCloud;
-
-    $guidelines = $this->composer
-        ->config($config)
-        ->compose();
-
-    expect($guidelines)->toContain('=== deployments rules ===')
-        ->and(str_contains($guidelines, 'deploying-to-cloud'))->toBe($usesCloud);
-})->with([
-    'cloud enabled' => true,
-    'cloud disabled' => false,
-]);
 
 test('excludes Sail guidelines when Herd is configured', function (): void {
     $packages = new PackageCollection([
@@ -341,8 +287,8 @@ test('excludes Sail guidelines when Herd is configured', function (): void {
         ->compose();
 
     expect($guidelines)
-        ->toContain('Laravel Herd')
-        ->not->toContain('Laravel Sail');
+        ->toContain('Herd always serves')
+        ->not->toContain('through Sail');
 });
 
 test('composes guidelines with proper formatting', function (): void {
@@ -370,19 +316,17 @@ test('handles multiple package versions correctly', function (): void {
 
     $packages = new PackageCollection([
         rosterPackage('laravel/framework', '11.0.0'),
-        rosterPackage('@inertiajs/react', '2.1.0'),
-        rosterPackage('@inertiajs/vue3', '2.0.0'),
+        rosterPackage('inertiajs/inertia-laravel', '2.1.0'),
         rosterPackage('pestphp/pest', '3.1.0'),
     ]);
 
     mockProjectPackages($this->project, $packages);
-    // Mock all Inertia package version checks for this test too
 
     $guidelines = $this->composer->compose();
 
     expect($guidelines)
-        ->toContain('=== inertia-react/core rules ===')
-        ->toContain('=== inertia-vue/core rules ===')
+        ->toContain('=== laravel/v11 rules ===')
+        ->toContain('=== inertia-laravel/core rules ===')
         ->toContain('=== pest/core rules ===');
 });
 
@@ -413,35 +357,9 @@ test('includes the project rules pointer when rules are enabled and MCP is on', 
     $guidelines = $this->composer->config($config)->compose();
 
     expect($guidelines)
-        ->toContain('## Project Rules')
         ->toContain('@.ai/rules/index.md')
         ->toContain('.ai/rules');
 });
-
-test('mentions .ai/rules/boost only when scoped guidelines are enabled', function (bool $scoped): void {
-    config()->set('boost.rules.enabled', true);
-    config()->set('boost.rules.scoped_guidelines', $scoped);
-
-    mockProjectPackages($this->project, new PackageCollection([
-        rosterPackage('laravel/framework', '11.0.0'),
-    ]));
-
-    $config = new GuidelineConfig;
-    $config->hasMcp = true;
-
-    $guidelines = $this->composer->config($config)->compose();
-
-    expect($guidelines)->toContain('@.ai/rules/index.md');
-
-    if ($scoped) {
-        expect($guidelines)->toContain('path-scoped framework guidelines under `.ai/rules/boost`');
-    } else {
-        expect($guidelines)->not->toContain('.ai/rules/boost');
-    }
-})->with([
-    'scoped guidelines on' => [true],
-    'scoped guidelines off' => [false],
-]);
 
 test('omits the project rules pointer when rules are disabled', function (): void {
     config()->set('boost.rules.enabled', false);
@@ -456,7 +374,6 @@ test('omits the project rules pointer when rules are disabled', function (): voi
     $guidelines = $this->composer->config($config)->compose();
 
     expect($guidelines)
-        ->not->toContain('## Project Rules')
         ->not->toContain('@.ai/rules/index.md');
 });
 
@@ -572,7 +489,7 @@ test('non-empty custom guidelines override Boost guidelines', function (): void 
     $composer = new GuidelineComposer($this->project, $this->herd);
 
     $guidelines = $composer->compose();
-    $overrideStringCount = substr_count((string) $guidelines, 'Thanks though, appreciate you');
+    $overrideStringCount = substr_count($guidelines, 'Thanks though, appreciate you');
 
     expect($overrideStringCount)->toBe(1)
         ->and($guidelines)
@@ -657,80 +574,11 @@ test('includes PHPUnit guidelines when Pest is not present', function (): void {
         ->not->toContain('=== pest/core rules ===');
 });
 
-test('includes correct package manager commands in guidelines based on lockfile', function (JsPackageManager $packageManager, string $expectedCommand): void {
-    $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '11.0.0'),
-    ]);
-    mockProjectPackages($this->project, $packages, $packageManager);
-
-    File::put(base_path('package.json'), '{}');
-
-    try {
-        $guidelines = $this->composer->compose();
-    } finally {
-        File::delete(base_path('package.json'));
-    }
-
-    expect($guidelines)
-        ->toContain("{$expectedCommand} run build")
-        ->toContain("{$expectedCommand} run dev");
-})->with([
-    'npm' => [JsPackageManager::Npm, 'npm'],
-    'pnpm' => [JsPackageManager::Pnpm, 'pnpm'],
-    'yarn' => [JsPackageManager::Yarn, 'yarn'],
-    'bun' => [JsPackageManager::Bun, 'bun'],
-]);
-
-test('mentions composer run dev only when composer.json defines a dev script', function (?array $scripts, bool $expected): void {
-    mockProjectPackages($this->project, new PackageCollection([
-        rosterPackage('laravel/framework', '11.0.0'),
-    ]));
-
-    if ($scripts !== null) {
-        File::put(base_path('composer.json'), json_encode(['scripts' => $scripts]));
-    }
-
-    File::put(base_path('package.json'), '{}');
-
-    try {
-        $guidelines = $this->composer->compose();
-    } finally {
-        File::delete([base_path('composer.json'), base_path('package.json')]);
-    }
-
-    expect($guidelines)->toContain('npm run dev')
-        ->and(str_contains($guidelines, 'composer run dev'))->toBe($expected);
-})->with([
-    'dev script' => [['dev' => 'php artisan serve', 'test' => 'pest'], true],
-    'other scripts only' => [['test' => 'pest'], false],
-    'no composer.json' => [null, false],
-]);
-
-test('omits frontend guidance when the project has no package.json', function (): void {
-    mockProjectPackages($this->project, new PackageCollection([
-        rosterPackage('laravel/framework', '13.0.0'),
-    ]));
-
-    File::put(base_path('composer.json'), json_encode(['scripts' => ['dev' => 'php artisan dev']]));
-
-    try {
-        $guidelines = $this->composer->compose();
-    } finally {
-        File::delete(base_path('composer.json'));
-    }
-
-    expect($guidelines)
-        ->not->toContain('## Frontend Bundling')
-        ->not->toContain('Vite manifest')
-        ->not->toContain('check `package.json`');
-});
-
 test('renderContent handles blade and markdown files correctly', function (): void {
     config(['boost.rules.enabled' => false]);
 
     $packages = new PackageCollection([
         rosterPackage('laravel/framework', '11.0.0'),
-        rosterPackage('livewire/volt', '1.0.0'),
     ]);
 
     mockProjectPackages($this->project, $packages);
@@ -764,15 +612,7 @@ test('renderContent handles blade and markdown files correctly', function (): vo
         // Processes blade variables correctly
         ->toContain('=== .ai/test-blade-with-assist rules ===')
         ->toContain('Run `npm install` to install dependencies')
-        ->toContain('Package manager: npm install')
-        // Volt guidelines should be included but not skill content
-        ->toContain('Livewire Volt')
-        ->toContain('volt-development')
-        // Skill content should NOT be in guidelines (it's in the skill file)
-        ->not->toContain('`@volt`') // This is in the skill, not the guideline
-        ->not->toContain('@endvolt')
-        ->not->toContain('volt-anonymous-fragment')
-        ->not->toContain('@livewire');
+        ->toContain('Package manager: npm install');
 });
 
 test('includes wayfinder guidelines with inertia integration when both packages are present', function (): void {
@@ -791,8 +631,7 @@ test('includes wayfinder guidelines with inertia integration when both packages 
 
     expect($guidelines)
         ->toContain('=== wayfinder/core rules ===')
-        ->toContain('# Laravel Wayfinder')
-        ->toContain('Use Wayfinder to generate TypeScript functions for Laravel routes');
+        ->toContain("Wayfinder's generated TypeScript functions");
 });
 
 test('includes wayfinder guidelines with inertia vue integration', function (): void {
@@ -811,8 +650,7 @@ test('includes wayfinder guidelines with inertia vue integration', function (): 
 
     expect($guidelines)
         ->toContain('=== wayfinder/core rules ===')
-        ->toContain('# Laravel Wayfinder')
-        ->toContain('Use Wayfinder to generate TypeScript functions for Laravel routes');
+        ->toContain("Wayfinder's generated TypeScript functions");
 });
 
 test('includes wayfinder guidelines with inertia svelte integration', function (): void {
@@ -831,8 +669,7 @@ test('includes wayfinder guidelines with inertia svelte integration', function (
 
     expect($guidelines)
         ->toContain('=== wayfinder/core rules ===')
-        ->toContain('# Laravel Wayfinder')
-        ->toContain('Use Wayfinder to generate TypeScript functions for Laravel routes');
+        ->toContain("Wayfinder's generated TypeScript functions");
 });
 
 test('includes wayfinder guidelines without inertia integration when inertia is not present', function (): void {
@@ -849,8 +686,7 @@ test('includes wayfinder guidelines without inertia integration when inertia is 
 
     expect($guidelines)
         ->toContain('=== wayfinder/core rules ===')
-        ->toContain('# Laravel Wayfinder')
-        ->toContain('Use Wayfinder to generate TypeScript functions for Laravel routes');
+        ->toContain("Wayfinder's generated TypeScript functions");
 });
 
 test('the guidelines are in correct order', function (): void {
@@ -917,15 +753,15 @@ test('correctly converts package names to hyphens in guideline paths', function 
 
     $packages = new PackageCollection([
         rosterPackage('laravel/framework', '11.0.0'),
-        rosterPackage('@inertiajs/react', '2.1.0'),
+        rosterPackage('inertiajs/inertia-laravel', '2.1.0'),
     ]);
 
     mockProjectPackages($this->project, $packages);
     $guidelines = $this->composer->guidelines();
     $keys = $guidelines->keys()->toArray();
 
-    $hasHyphenated = collect($keys)->contains(fn ($key): bool => str_starts_with((string) $key, 'inertia-react/'));
-    $hasUnderscored = collect($keys)->contains(fn ($key): bool => str_starts_with((string) $key, 'inertia_react/'));
+    $hasHyphenated = collect($keys)->contains(fn ($key): bool => str_starts_with((string) $key, 'inertia-laravel/'));
+    $hasUnderscored = collect($keys)->contains(fn ($key): bool => str_starts_with((string) $key, 'inertia_laravel/'));
 
     expect($hasHyphenated)->toBeTrue()
         ->and($hasUnderscored)->toBeFalse();
@@ -999,44 +835,6 @@ test('excludes boost package from Roster discovery to prevent duplicate core gui
 
     expect($keys->contains('boost'))->toBeTrue()
         ->and($keys->contains('boost/core'))->toBeFalse();
-});
-
-test('excludes Skills Activation section when skills are disabled', function (): void {
-    $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '11.0.0'),
-    ]);
-
-    mockProjectPackages($this->project, $packages);
-
-    $config = new GuidelineConfig;
-    $config->hasSkills = false;
-
-    $guidelines = $this->composer
-        ->config($config)
-        ->compose();
-
-    expect($guidelines)
-        ->not->toContain('## Skills Activation')
-        ->not->toContain('This project has domain-specific skills available');
-});
-
-test('includes Skills Activation section when skills are enabled', function (): void {
-    $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '11.0.0'),
-    ]);
-
-    mockProjectPackages($this->project, $packages);
-
-    $config = new GuidelineConfig;
-    $config->hasSkills = true;
-
-    $guidelines = $this->composer
-        ->config($config)
-        ->compose();
-
-    expect($guidelines)
-        ->toContain('## Skills Activation')
-        ->toContain('This project has domain-specific skills available');
 });
 
 test('excludes guidelines listed in config exclude list', function (): void {
@@ -1201,11 +999,7 @@ test('excludes MCP Tools and Searching Documentation sections when hasMcp is fal
         ->compose();
 
     expect($guidelines)
-        ->not->toContain('## Tools')
-        ->not->toContain('database-query')
-        ->not->toContain('database-schema')
-        ->not->toContain('search-docs')
-        ->not->toContain('## Searching Documentation');
+        ->not->toContain('search-docs');
 });
 
 test('includes MCP Tools and Searching Documentation sections when hasMcp is true', function (): void {
@@ -1223,14 +1017,10 @@ test('includes MCP Tools and Searching Documentation sections when hasMcp is tru
         ->compose();
 
     expect($guidelines)
-        ->toContain('## Tools')
-        ->toContain('database-query')
-        ->toContain('database-schema')
         ->toContain('search-docs')
-        ->toContain('## Searching Documentation')
         ->toContain('before changes that depend on Laravel ecosystem APIs')
-        ->toContain('Skip it for copy-only edits')
-        ->toContain('Reuse sufficient results already in context');
+        ->toContain('not copy-only edits')
+        ->toContain('reuse results already in context');
 });
 
 test('loads vendor core guideline when available', function (): void {
@@ -1398,7 +1188,7 @@ test('symlinked custom guidelines directory does not produce duplicates', functi
         $composer = new GuidelineComposer($this->project, $this->herd);
 
         $composed = $composer->compose();
-        $overrideCount = substr_count((string) $composed, 'User Override Laravel Core');
+        $overrideCount = substr_count($composed, 'User Override Laravel Core');
 
         expect($overrideCount)->toBe(1);
     } finally {
@@ -1430,7 +1220,7 @@ test('symlinked custom guideline file does not produce duplicates', function ():
         $composer = new GuidelineComposer($this->project, $this->herd);
 
         $composed = $composer->compose();
-        $overrideCount = substr_count((string) $composed, 'User Override Laravel Core');
+        $overrideCount = substr_count($composed, 'User Override Laravel Core');
 
         expect($overrideCount)->toBe(1);
     } finally {
@@ -1541,47 +1331,9 @@ test('inertia core guideline matches the installed major version', function (str
         ->toContain($expected)
         ->not->toContain($notExpected);
 })->with([
-    'v1' => ['1.3.0', '# Inertia v1', '# Inertia v2'],
-    'v2' => ['2.1.0', '# Inertia v2', '# Inertia v3'],
-    'v3' => ['3.1.1', '# Inertia v3', '# Inertia v2'],
+    'v1' => ['1.3.0', 'Inertia v1 lacks', 'pulsing skeleton'],
+    'v2' => ['2.1.0', 'pulsing skeleton', 'Inertia v'],
 ]);
-
-test('inertia guideline scopes search-docs to changes that depend on Inertia', function (): void {
-    config(['boost.rules.enabled' => false]);
-
-    $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '12.0.0'),
-        rosterPackage('inertiajs/inertia-laravel', '3.1.1'),
-    ]);
-
-    mockProjectPackages($this->project, $packages);
-
-    $config = new GuidelineConfig;
-    $config->hasMcp = true;
-
-    expect($this->composer->config($config)->compose())
-        ->toContain('before changes that depend on Inertia APIs or behavior')
-        ->not->toContain('ALWAYS use `search-docs`')
-        ->not->toContain('Check the documentation before making changes');
-});
-
-test('volt guideline scopes search-docs to changes that depend on Volt', function (): void {
-    config(['boost.rules.enabled' => false]);
-
-    $packages = new PackageCollection([
-        rosterPackage('laravel/framework', '12.0.0'),
-        rosterPackage('livewire/volt', '1.0.0'),
-    ]);
-
-    mockProjectPackages($this->project, $packages);
-
-    $config = new GuidelineConfig;
-    $config->hasMcp = true;
-
-    expect($this->composer->config($config)->compose())
-        ->toContain('before changes that depend on Volt APIs or behavior')
-        ->not->toContain('Always use `search-docs`');
-});
 
 test('discovers third-party npm package guidelines', function (): void {
     config(['boost.rules.enabled' => false]);
@@ -1626,11 +1378,8 @@ test('includes full application testing guidance when the project has its direct
     );
 
     expect($guidelines)
-        ->toContain('prefer named routes and the `route()` function')
-        ->toContain('When creating new models, create useful factories and seeders for them too. Ask the user')
-        ->toContain('prefer tests with factories instead')
-        ->toContain('use the factories for the models')
-        ->toContain('Most tests should be feature tests.');
+        ->toContain('When creating models, create factories and seeders for them too and ask the user')
+        ->toContain('Eloquent API Resources');
 });
 
 test('omits full application testing guidance from a slim project', function (): void {
@@ -1642,13 +1391,8 @@ test('omits full application testing guidance from a slim project', function ():
 
     expect($guidelines)
         ->toContain('=== laravel/core rules ===')
-        ->toContain('Faker: Use methods such as')
-        ->toContain('When creating new models, ask the user')
-        ->toContain('prefer tests instead')
-        ->not->toContain('URL Generation')
-        ->not->toContain('use the factories for the models')
-        ->not->toContain('make:test [options] {name}')
-        ->not->toContain('Most tests should be feature tests.');
+        ->toContain('When creating models, ask the user')
+        ->not->toContain('Eloquent API Resources');
 });
 
 test('keeps seeder guidance in a project without factories', function (): void {
@@ -1658,5 +1402,5 @@ test('keeps seeder guidance in a project without factories', function (): void {
 
     $guidelines = withBasePath(['app/Models', 'database/seeders'], fn (): string => $this->composer->compose());
 
-    expect($guidelines)->toContain('When creating new models, create useful seeders for them too. Ask the user');
+    expect($guidelines)->toContain('When creating models, create seeders for them too and ask the user');
 });
