@@ -319,6 +319,12 @@ class DatabaseQuery extends Tool
             return $query;
         }
 
+        $masked = $query;
+
+        foreach ($spans as [$start, $end]) {
+            $masked = substr_replace($masked, str_repeat(' ', $end - $start), $start, $end - $start);
+        }
+
         // Rewriting right to left keeps the offsets of the matches still to come valid.
         foreach (array_reverse($allMatches) as $matches) {
             [$full, $offset] = $matches[0];
@@ -331,6 +337,10 @@ class DatabaseQuery extends Tool
             $qualifier = $matches[2][0];
             $quote = $matches[3][0];
             $tableName = $matches[4][0];
+
+            if (strtoupper($keyword) === 'FROM' && $this->fromTakesExpression(substr($masked, 0, $offset))) {
+                continue;
+            }
 
             if ($this->tableIsPrefixedOrCte($tableName, $prefix, $cteNames)) {
                 continue;
@@ -364,6 +374,22 @@ class DatabaseQuery extends Tool
         }
 
         return false;
+    }
+
+    /**
+     * `EXTRACT(YEAR FROM x)`, `TRIM(... FROM x)` and `IS DISTINCT FROM x` take a value after FROM, not a table.
+     */
+    protected function fromTakesExpression(string $before): bool
+    {
+        if (preg_match('/\bIS\s+(?:NOT\s+)?DISTINCT\s+$/i', $before)) {
+            return true;
+        }
+
+        // With the closed parentheses gone, the last "(" is the one this FROM sits in.
+        $before = preg_replace('/\((?:[^()]++|(?R))*+\)/', '', $before) ?? $before;
+        $open = strrpos($before, '(');
+
+        return $open !== false && ! preg_match('/\bSELECT\b/i', substr($before, $open));
     }
 
     /**
