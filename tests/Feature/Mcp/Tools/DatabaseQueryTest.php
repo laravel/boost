@@ -234,6 +234,12 @@ it('adds table prefix to queries', function (): void {
         "SELECT * FROM users WHERE a = 'don\\'t' AND b IN (SELECT id FROM posts)" => "SELECT * FROM wp_users WHERE a = 'don\\'t' AND b IN (SELECT id FROM wp_posts)",
         "SELECT * FROM users WHERE note = 'unterminated" => "SELECT * FROM wp_users WHERE note = 'unterminated",
         "SELECT * FROM users -- JOIN posts\nJOIN comments ON 1 = 1" => "SELECT * FROM wp_users -- JOIN posts\nJOIN wp_comments ON 1 = 1",
+        'SELECT EXTRACT(YEAR FROM created_at) FROM orders' => 'SELECT EXTRACT(YEAR FROM created_at) FROM wp_orders',
+        "SELECT TRIM(LEADING '0' FROM sku) FROM products" => "SELECT TRIM(LEADING '0' FROM sku) FROM wp_products",
+        'SELECT TRIM(CONCAT(a, b) FROM name) FROM users' => 'SELECT TRIM(CONCAT(a, b) FROM name) FROM wp_users',
+        "SELECT '(' AS label, SUBSTRING(name FROM 2) FROM users" => "SELECT '(' AS label, SUBSTRING(name FROM 2) FROM wp_users",
+        'SELECT * FROM users WHERE name IS DISTINCT FROM email' => 'SELECT * FROM wp_users WHERE name IS DISTINCT FROM email',
+        'SELECT * FROM users WHERE name IS NOT DISTINCT FROM email' => 'SELECT * FROM wp_users WHERE name IS NOT DISTINCT FROM email',
     ];
 
     foreach ($testCases as $input => $expected) {
