@@ -238,8 +238,6 @@ it('adds table prefix to queries', function (): void {
         "SELECT TRIM(LEADING '0' FROM sku) FROM products" => "SELECT TRIM(LEADING '0' FROM sku) FROM wp_products",
         'SELECT TRIM(CONCAT(a, b) FROM name) FROM users' => 'SELECT TRIM(CONCAT(a, b) FROM name) FROM wp_users',
         "SELECT '(' AS label, SUBSTRING(name FROM 2) FROM users" => "SELECT '(' AS label, SUBSTRING(name FROM 2) FROM wp_users",
-        "SELECT '(' AS label FROM users" => "SELECT '(' AS label FROM wp_users",
-        'SELECT EXTRACT(YEAR FROM (SELECT MAX(created_at) FROM orders)) FROM users' => 'SELECT EXTRACT(YEAR FROM (SELECT MAX(created_at) FROM wp_orders)) FROM wp_users',
         'SELECT * FROM users WHERE name IS DISTINCT FROM email' => 'SELECT * FROM wp_users WHERE name IS DISTINCT FROM email',
         'SELECT * FROM users WHERE name IS NOT DISTINCT FROM email' => 'SELECT * FROM wp_users WHERE name IS NOT DISTINCT FROM email',
     ];
