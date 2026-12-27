@@ -180,11 +180,10 @@ test('output buffering discards stray stdout during tool execution', function ()
 });
 
 test('buildCommand preserves absolute paths with spaces', function (): void {
-    config(['boost.executable_paths.php' => '/Applications/Some App/bin/php']);
+    $executor = Double::for(ToolExecutor::class)->passthru();
+    $executor->expects('phpBinary')->returns('/Applications/Some App/bin/php');
 
-    $executor = new ToolExecutor;
-
-    $reflection = new ReflectionClass($executor);
+    $reflection = new ReflectionClass(ToolExecutor::class);
     $method = $reflection->getMethod('buildCommand');
 
     $command = $method->invoke($executor, 'SomeTool', []);
@@ -209,11 +208,10 @@ test('buildCommand falls back to PHP_BINARY when the configured path is blank', 
 ]);
 
 test('buildCommand splits multi-token wrapper commands', function (): void {
-    config(['boost.executable_paths.php' => 'herd php']);
+    $executor = Double::for(ToolExecutor::class)->passthru();
+    $executor->expects('phpBinary')->returns('herd php');
 
-    $executor = new ToolExecutor;
-
-    $reflection = new ReflectionClass($executor);
+    $reflection = new ReflectionClass(ToolExecutor::class);
     $method = $reflection->getMethod('buildCommand');
 
     $command = $method->invoke($executor, 'SomeTool', []);
@@ -234,6 +232,34 @@ test('buildCommand uses PHP_BINARY when no config is set', function (): void {
 
     expect($command[0])->toBe(PHP_BINARY);
 });
+
+test('buildCommand uses the running PHP binary on the CLI when a host command is configured', function (): void {
+    config(['boost.executable_paths.php' => 'docker compose exec -T app php']);
+
+    $executor = new ToolExecutor;
+
+    $reflection = new ReflectionClass($executor);
+    $method = $reflection->getMethod('buildCommand');
+
+    $command = $method->invoke($executor, 'SomeTool', []);
+
+    expect($command[0])->toBe(PHP_BINARY)
+        ->and($command)->not->toContain('docker');
+});
+
+test('phpBinary uses the configured path when the running binary cannot execute Artisan', function (string $sapi, string $currentBinary): void {
+    config(['boost.executable_paths.php' => '/usr/local/bin/php8.3']);
+
+    $executor = new ToolExecutor;
+
+    $reflection = new ReflectionClass($executor);
+    $method = $reflection->getMethod('phpBinary');
+
+    expect($method->invoke($executor, $sapi, $currentBinary))->toBe('/usr/local/bin/php8.3');
+})->with([
+    'PHP-FPM' => ['fpm-fcgi', '/usr/local/sbin/php-fpm'],
+    'CLI without a known binary' => ['cli', ''],
+]);
 
 test('clamps timeout values correctly', function (): void {
     $executor = new ToolExecutor;
