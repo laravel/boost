@@ -1,5 +1,17 @@
 # Upgrade Guide
 
+## Upgrading To 2.12 From 2.11
+
+### PHP Binary For MCP Tool Calls
+
+PR Link: https://github.com/laravel/boost/pull/1135
+
+Likelihood Of Impact: Low
+
+When the MCP server runs on the CLI, as it does with `boost:mcp`, tool calls now use the PHP binary that is running the server instead of `executable_paths.php`. If that option points to a different binary, or includes flags such as `php -d memory_limit=-1`, they no longer apply to tool calls. To use another binary, start the MCP server with it. Set options such as `memory_limit` in that binary's `php.ini`.
+
+Under other SAPIs, such as PHP-FPM, tool calls still use `executable_paths.php`.
+
 ## Upgrading To 2.5 From 2.4
 
 ### Guideline And Skill Authoring API

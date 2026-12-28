@@ -129,8 +129,7 @@ class ToolExecutor
      */
     protected function buildCommand(string $toolClass, array $arguments): array
     {
-        $phpBinary = config('boost.executable_paths.php') ?: PHP_BINARY;
-        $normalized = CommandNormalizer::normalize($phpBinary);
+        $normalized = CommandNormalizer::normalize($this->phpBinary(PHP_SAPI, PHP_BINARY));
 
         return [
             $normalized['command'],
@@ -140,5 +139,21 @@ class ToolExecutor
             $toolClass,
             base64_encode(json_encode($arguments)),
         ];
+    }
+
+    /**
+     * Get the PHP binary that runs the tool subprocess.
+     *
+     * On the CLI, the running PHP binary can always execute the tool. The configured path may be a
+     * host command, like "docker compose exec app php", that does not exist inside the container.
+     * Other SAPIs, like PHP-FPM, cannot run Artisan, so they need the configured path.
+     */
+    protected function phpBinary(string $sapi, string $currentBinary): string
+    {
+        if ($sapi === 'cli' && $currentBinary !== '') {
+            return $currentBinary;
+        }
+
+        return config('boost.executable_paths.php') ?: $currentBinary;
     }
 }
