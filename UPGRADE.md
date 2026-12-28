@@ -14,7 +14,7 @@ Under other SAPIs, such as PHP-FPM, tool calls still use `executable_paths.php`.
 
 ### Separate PHP Path For The MCP Start Command
 
-PR Link: https://github.com/laravel/boost/pull/<PR>
+PR Link: https://github.com/laravel/boost/pull/1136
 
 Likelihood Of Impact: Low
 
