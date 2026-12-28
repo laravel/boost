@@ -227,6 +227,17 @@ test('appPath normalizes separators to forward slashes', function (): void {
     expect($assist->appPath('Console/Commands/'))->toBe('app/Console/Commands/');
 });
 
+test('artisan command ignores the MCP PHP path', function (): void {
+    config([
+        'boost.executable_paths.php' => 'docker compose exec -T app php',
+        'boost.executable_paths.mcp_php' => './mcp-wrapper.sh php',
+    ]);
+
+    $assist = new GuidelineAssist($this->project, $this->config);
+
+    expect($assist->artisan())->toBe('docker compose exec -T app php artisan');
+});
+
 test('blank executable path config is treated as unset', function (mixed $blank): void {
     config([
         'boost.executable_paths.php' => $blank,

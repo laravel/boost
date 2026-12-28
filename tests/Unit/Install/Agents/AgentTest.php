@@ -310,6 +310,31 @@ test('getPhpPath uses configured default_php_bin from config', function (): void
     expect($environment->getPhpPath(false))->toBe('/usr/local/bin/php8.3');
 });
 
+test('getPhpPath prefers the MCP PHP path over the PHP path', function (): void {
+    config([
+        'boost.executable_paths.php' => 'docker compose exec -T app php',
+        'boost.executable_paths.mcp_php' => './mcp-wrapper.sh php',
+    ]);
+
+    $environment = new TestAgent($this->strategyFactory);
+    expect($environment->getPhpPath(false))->toBe('./mcp-wrapper.sh php');
+    expect($environment->getPhpPath(true))->toBe('./mcp-wrapper.sh php');
+});
+
+test('getPhpPath falls back to the PHP path when the MCP PHP path is blank', function (mixed $blank): void {
+    config([
+        'boost.executable_paths.php' => '/usr/local/bin/php8.3',
+        'boost.executable_paths.mcp_php' => $blank,
+    ]);
+
+    $environment = new TestAgent($this->strategyFactory);
+    expect($environment->getPhpPath(false))->toBe('/usr/local/bin/php8.3');
+})->with([
+    'null' => null,
+    'empty string' => '',
+    'false' => false,
+]);
+
 test('getPhpPath returns php when config is set to php', function (): void {
     config(['boost.executable_paths.php' => 'php']);
 

@@ -12,6 +12,23 @@ When the MCP server runs on the CLI, as it does with `boost:mcp`, tool calls now
 
 Under other SAPIs, such as PHP-FPM, tool calls still use `executable_paths.php`.
 
+### Separate PHP Path For The MCP Start Command
+
+PR Link: https://github.com/laravel/boost/pull/<PR>
+
+Likelihood Of Impact: Low
+
+The new optional `executable_paths.mcp_php` option, or `BOOST_MCP_PHP_EXECUTABLE_PATH`, sets the PHP command that `boost:install` writes into the MCP configuration of your agents. Use it when starting the MCP server needs a different command than the Artisan commands in the generated guidelines and skills, such as a wrapper script around a container:
+
+```php
+'executable_paths' => [
+    'php' => 'docker compose exec -T app php',
+    'mcp_php' => './mcp-wrapper.sh docker compose exec -T app php',
+],
+```
+
+When it is not set, the MCP configuration still uses `executable_paths.php`. If you published `config/boost.php` with its own `executable_paths` array, add the `mcp_php` key before using the environment variable.
+
 ## Upgrading To 2.5 From 2.4
 
 ### Guideline And Skill Authoring API

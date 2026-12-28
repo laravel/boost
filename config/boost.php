@@ -76,6 +76,7 @@ return [
 
     'executable_paths' => [
         'php' => env('BOOST_PHP_EXECUTABLE_PATH'),
+        'mcp_php' => env('BOOST_MCP_PHP_EXECUTABLE_PATH'),
         'composer' => env('BOOST_COMPOSER_EXECUTABLE_PATH'),
         'npm' => env('BOOST_NPM_EXECUTABLE_PATH'),
         'vendor_bin' => env('BOOST_VENDOR_BIN_EXECUTABLE_PATH'),
