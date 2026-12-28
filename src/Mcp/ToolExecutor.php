@@ -142,6 +142,8 @@ class ToolExecutor
     }
 
     /**
+     * Get the PHP binary that runs the tool subprocess.
+     *
      * On the CLI, the running PHP binary can always execute the tool. The configured path may be a
      * host command, like "docker compose exec app php", that does not exist inside the container.
      * Other SAPIs, like PHP-FPM, cannot run Artisan, so they need the configured path.
