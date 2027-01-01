@@ -231,6 +231,22 @@ test('browser logs endpoint processes logs correctly', function (): void {
         ->toContain('Mozilla/5.0');
 });
 
+test('browser logs endpoint records unrecognized log types as info', function (): void {
+    $this->postJson('/_boost/browser-logs', [
+        'logs' => [
+            [
+                'type' => 'trace',
+                'timestamp' => '2024-01-15T10:00:00.000Z',
+                'data' => ['Trace message'],
+                'url' => 'http://example.com',
+                'userAgent' => 'Mozilla/5.0',
+            ],
+        ],
+    ])->assertOk();
+
+    expect(getBrowserLogContent())->toContain('INFO: Trace message');
+});
+
 test('InjectBoost middleware injects script into HTML response', function (): void {
     $html = <<<'HTML'
 <!DOCTYPE html>
