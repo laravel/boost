@@ -128,7 +128,7 @@ class BoostServiceProvider extends ServiceProvider
 
             /**
              *  @var array{
-             *      type: 'error'|'warn'|'info'|'log'|'table'|'window_error'|'uncaught_error'|'unhandled_rejection',
+             *      type: 'error'|'warn'|'warning'|'info'|'log'|'debug'|'table'|'window_error'|'uncaught_error'|'unhandled_rejection',
              *      timestamp: string,
              *      data: array,
              *      url:string,
@@ -137,10 +137,10 @@ class BoostServiceProvider extends ServiceProvider
             foreach ($logs as $log) {
                 $logger->write(
                     level: match ($log['type']) {
-                        'warn' => 'warning',
-                        'log', 'table' => 'debug',
-                        'window_error', 'uncaught_error', 'unhandled_rejection' => 'error',
-                        default => $log['type']
+                        'warn', 'warning' => 'warning',
+                        'log', 'table', 'debug' => 'debug',
+                        'error', 'window_error', 'uncaught_error', 'unhandled_rejection' => 'error',
+                        default => 'info',
                     },
                     message: self::buildLogMessageFromData($log['data']),
                     context: [
