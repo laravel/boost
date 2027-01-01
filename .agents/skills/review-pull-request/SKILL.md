@@ -1,5 +1,5 @@
 ---
-name: review-boost
+name: review-pull-request
 description: Straight read on this branch's PR — is the problem real, is the solution good.
 disable-model-invocation: true
 ---
