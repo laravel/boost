@@ -1,6 +1,29 @@
 # Release Notes
 
-## [Unreleased](https://github.com/laravel/boost/compare/v2.11.2...main)
+## [Unreleased](https://github.com/laravel/boost/compare/v2.11.3...main)
+
+## [v2.11.3](https://github.com/laravel/boost/compare/v2.11.2...v2.11.3) - 2027-01-01
+
+### What's Changed
+
+* Scope Volt search-docs guidance to changes that depend on Volt by [@SanderMuller](https://github.com/SanderMuller) in https://github.com/laravel/boost/pull/1127
+* Mention .ai/rules/boost only when scoped guidelines are enabled by [@SanderMuller](https://github.com/SanderMuller) in https://github.com/laravel/boost/pull/1128
+* Keep scanning the package when Roster registers after Boost through Testbench CLI by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/boost/pull/1126
+* Trim generated guidelines to rules that change agent behavior by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1124
+* Add destructive database commands guidance to Laravel guideline by [@saurabhbhoir456](https://github.com/saurabhbhoir456) in https://github.com/laravel/boost/pull/1130
+* Bump shivammathur/setup-php from 2.40.0 to 2.41.0 in the github-actions group by [@dependabot](https://github.com/dependabot)\[bot\] in https://github.com/laravel/boost/pull/1133
+* Preserve columns in EXTRACT, TRIM, and IS DISTINCT FROM when applying table prefixes by [@SandipBuildsAI](https://github.com/SandipBuildsAI) in https://github.com/laravel/boost/pull/1131
+* Use the running PHP binary for MCP tool calls on the CLI by [@ps-20x](https://github.com/ps-20x) in https://github.com/laravel/boost/pull/1135
+* Move the review skill to review-pull-request by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1137
+* Map unrecognized browser log types to info by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/boost/pull/1138
+
+### New Contributors
+
+* [@saurabhbhoir456](https://github.com/saurabhbhoir456) made their first contribution in https://github.com/laravel/boost/pull/1130
+* [@SandipBuildsAI](https://github.com/SandipBuildsAI) made their first contribution in https://github.com/laravel/boost/pull/1131
+* [@ps-20x](https://github.com/ps-20x) made their first contribution in https://github.com/laravel/boost/pull/1135
+
+**Full Changelog**: https://github.com/laravel/boost/compare/v2.11.2...v2.11.3
 
 ## [v2.11.2](https://github.com/laravel/boost/compare/v2.11.1...v2.11.2) - 2026-12-18
 
